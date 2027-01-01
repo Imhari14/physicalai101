@@ -124,7 +124,7 @@ function connect() {
   if (!S.local) return;
   addEventListener('focus', focusTab);
   const es = new EventSource('/api/events');
-  es.onmessage = async (m) => { const e = JSON.parse(m.data); if (e.kind === 'hello') { S.client = e.id; tutor.setBusy(false); if (document.hasFocus()) focusTab(); } else if (e.kind === 'tool') { let out; try { out = { id: e.id, result: await runTool(e.name, e.args || {}) }; } catch (x) { out = { id: e.id, error: x.message }; } post('/api/tool-result', out).catch(() => {}); } };
+  es.onmessage = async (m) => { const e = JSON.parse(m.data); if (e.kind === 'hello') { S.client = e.id; tutor.setBusy(false); if (document.hasFocus()) focusTab(); } else if (e.kind === 'tool') { let out; const st = theStage(); st.job(1); try { out = { id: e.id, result: await runTool(e.name, e.args || {}) }; } catch (x) { out = { id: e.id, error: x.message }; } finally { st.job(-1); } post('/api/tool-result', out).catch(() => {}); } };
 }
 
 // ---------- router ----------

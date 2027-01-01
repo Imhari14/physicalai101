@@ -103,13 +103,23 @@ export class Stage {
   lens(fov) { this.camera.fov = fov; this.resize(); }
   draw() { this.renderer.render(this.scene, this.cam); }
   loop(t) {
-    requestAnimationFrame(this.loop); const dt = Math.min(0.1, (t - this.last) / 1000); this.last = t; if (!this.host || document.hidden || this.hold) return;
+    requestAnimationFrame(this.loop); this.seen = performance.now(); if (!document.hidden) this.step(t); else if (!this.jobs) this.last = t;
+  }
+  /** An AI started (1) or finished (-1) something. Browsers stop drawing a page that other windows cover, and then the robot would stand still
+   * while the AI waits. So as long as it works, a small clock in a worker, which browsers do not slow down, keeps the robot moving. */
+  job(n) {
+    this.jobs = Math.max(0, (this.jobs || 0) + n);
+    if (!this.clock) { const url = URL.createObjectURL(new Blob(['let t;onmessage=(e)=>{clearInterval(t);if(e.data)t=setInterval(()=>postMessage(0),33)}'], { type: 'text/javascript' })); this.clock = new Worker(url); URL.revokeObjectURL(url); this.clock.onmessage = () => { if (this.jobs && performance.now() - this.seen > 250) this.step(performance.now(), true); }; }
+    this.clock.postMessage(this.jobs > 0);
+  }
+  step(t, covered = false) {
+    const dt = Math.max(0, Math.min(0.1, (t - this.last) / 1000)); this.last = t; if (!this.host || this.hold) return;
     for (const v of this.views) { v.world.advance(dt); v.update(); }
     if (Math.abs((this.shiftTo ?? this.shift) - this.shift) > 0.0003) { this.shift += (this.shiftTo - this.shift) * (1 - Math.exp(-dt * 7)); this.offset(this.host.clientWidth, this.host.clientHeight); }
     if (this.fly) { const f = this.fly; f.t += dt / f.time; const u = Math.min(1, f.t), k = 1 - Math.pow(1 - u, 4); this.camera.position.lerpVectors(f.p0, f.p1, k); this.controls.target.lerpVectors(f.a0, f.a1, k); if (u >= 1) this.fly = null; }
     if (this.follow && !this.fly) { const g = this.follow.bodies[1], w = g.getWorldPosition(new THREE.Vector3()), d = new THREE.Vector3(w.x - this.controls.target.x, 0, w.z - this.controls.target.z).multiplyScalar(1 - Math.exp(-dt * 4)); this.controls.target.add(d); this.camera.position.add(d); }
     this.key.target.position.copy(this.controls.target).setY(0); this.key.position.copy(this.key.target.position).add(this.back?.sunAt || SUN); this.back?.step(dt); this.flair?.step(dt);
-    this.controls.update(); this.onFrame?.(dt); const now = performance.now(), gap = (now - this.drawn) / 1000; if (gap < 0.0125) return; // 60 pictures a second are enough, also on a 144 Hz screen
+    this.controls.update(); this.onFrame?.(dt); if (covered) return; const now = performance.now(), gap = (now - this.drawn) / 1000; if (gap < 0.0125) return; // 60 pictures a second are enough, also on a 144 Hz screen
     if (!this.lazy) {
       this.renderer.shadowMap.autoUpdate = true;
       if (this.level) { if (this.moved() || this.fly) { this.stillAt = now; this.sharpen(false); } else if (now - (this.stillAt || 0) > 350) { if (this.sharp && now - this.drawn < 180) return; this.sharpen(true); this.drawn = now; this.draw(); this.pace.length = 0; return; } }
