@@ -368,6 +368,8 @@ export class Room {
     this.note('That’s one recording.', 'The lines show 60 more. Our model learned from 1,994.'); this.pieces.drop('demo'); this.pieces.show(step.pieces.filter((p) => p.later), { keep: true }); this.showTrails();
   }
   /** Ask the model for one plan without moving the arm, so its parts show real values. */
+  /** The colour in the last sentence given to the model, or nothing when it named none. */
+  get wanted() { return meaning(this.saying || 'pick up the red cube')?.color; }
   async openModel() {
     this.arm.reset({ cubes: comparisonTable }); const step = this.step; try { const P = await this.wakeBrain(); if (!P || this.step !== step) return; P.start(this.saying || 'pick up the red cube'); await P.think(); P.stop(); } catch { this.note('The model could not load.', 'Reload the page, then try again.'); }
   }

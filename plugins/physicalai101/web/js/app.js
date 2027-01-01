@@ -23,9 +23,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const tutor = { pick: null, name: null, providers: null, open: false, load: async () => {}, toggle() {}, setBusy() {}, choose() {} }; // no AI runs inside the page: the visitor's own coding tool does the thinking
 
 // ---------- top bar ----------
-// One story, one row of chapters. The first five are steps in the room, then all three brains side by side, then free play.
-const NAV = [...MOMENTS.map(([id, t]) => { const all = STEPS.filter((s) => s.of === id); return { id, t, first: all[0].id, all }; }), { id: 'lab', t: 'Free play' }];
-const NAMES = { home: 'What is physical AI?', arm: 'Robot arm', ai: 'Use your own AI', lab: 'Free play', playground: 'Playground', library: 'Library' };
+// One story, one row of chapters. The first five are steps in the room, then all three brains side by side, then Wander.
+const NAV = [...MOMENTS.map(([id, t]) => { const all = STEPS.filter((s) => s.of === id); return { id, t, first: all[0].id, all }; }), { id: 'lab', t: 'Wander' }];
+const NAMES = { home: 'What is physical AI?', arm: 'Robot arm', ai: 'Use your own AI', lab: 'Wander', playground: 'Playground', library: 'Library' };
 function drawBar() {
   const n = page?.name === 'home' ? (room && !room.introOn && (room.step?.of || STEPS.find((s) => s.id === room.at)?.of)) : page?.name, snd = h('button.round', { 'aria-label': sound.on ? 'Turn sound off' : 'Turn sound on', 'aria-pressed': String(sound.on), onclick: () => { sound.toggle(); drawBar(); } }, icon(sound.on ? 'sound' : 'mute'));
   bar.replaceChildren(h('a.brand', { href: '#/home', 'aria-label': 'Physical AI 101' }, h('span.mark'), h('span', 'Physical AI 101')),
@@ -89,8 +89,8 @@ const FRONT = ['page_state', 'look_at_table', 'move_cube', 'run_brain', 'reset_t
 async function runTool(name, a) {
   const go = async (hash) => { if (location.hash !== hash) location.hash = hash; for (let i = 0; i < 200; i++) { await wait(60); if (page?.ready) return; } };
   const need = async (kind) => { if (kind === 'so101' && room) { room.skipIntro(); return room.view; } const k = page?.name === 'playground' ? page.kind : null; if (k !== kind) await go(kind === 'so101' ? '#/home' : '#/playground/' + kind); if (kind === 'so101' && room) { room.skipIntro(); return room.view; } const v = await robot(kind); if (kind === 'microduck' && v.world.sim.fallen) v.world.reset(); return v; };
-  if (lab?.w && ['look_at_table', 'page_state'].includes(name)) return { page: 'free play', note: 'Free play is open. Use the lab_ tools here.', ...(await lab.tool('lab_state', {})) }; // looking never leaves the page
-  if (name.startsWith('lab_')) { if (!lab) await go('#/lab'); for (let i = 0; i < 400 && !page?.ready; i++) await wait(60); if (!lab?.w) throw new Error('Free play did not open.'); return lab.fromAI(name, a); }
+  if (lab?.w && ['look_at_table', 'page_state'].includes(name)) return { page: 'wander', note: 'Wander is open. Use the lab_ tools here.', ...(await lab.tool('lab_state', {})) }; // looking never leaves the page
+  if (name.startsWith('lab_')) { if (!lab) await go('#/lab'); for (let i = 0; i < 400 && !page?.ready; i++) await wait(60); if (!lab?.w) throw new Error('Wander did not open.'); return lab.fromAI(name, a); }
   if (name === 'go_to_step' && a.id === 'ways') { await go('#/arm'); return front.state(); }
   if (front && FRONT.includes(name)) return name === 'page_state' ? front.state() : front.tool(name, a);
   if ((!room || room.introOn) && ['look_at_table', 'move_cube', 'run_brain', 'reset_table'].includes(name) || ['run_brain', 'reset_table', 'move_duck'].includes(name)) { await go('#/arm'); if (!front) throw new Error('The page did not open.'); return front.tool(name, a); }
@@ -132,7 +132,7 @@ function connect() {
 // ---------- router ----------
 async function route() {
   const [name = 'home', arg] = location.hash.replace(/^#\/?/, '').split('/'), known = ['home', 'arm', 'ai', 'lab', 'playground', 'library'];
-  let to = known.includes(name) ? name : 'home'; if (name === 'compare' || (S.local ? to === 'ai' : to === 'arm')) to = 'lab'; page?.off?.(); if (stage) { stage.onFrame = null; stage.setCover(0); if (to === 'library') stage.unmount(); } for (const v of Object.values(views)) { v.world.onTick = null; v.marker.visible = false; if (v.world.sim.busy) v.world.reset(); }
+  let to = name === 'wander' ? 'lab' : known.includes(name) ? name : 'home'; if (name === 'compare' || (S.local ? to === 'ai' : to === 'arm')) to = 'lab'; page?.off?.(); if (stage) { stage.onFrame = null; stage.setCover(0); if (to === 'library') stage.unmount(); } for (const v of Object.values(views)) { v.world.onTick = null; v.marker.visible = false; if (v.world.sim.busy) v.world.reset(); }
   document.title = NAMES[to] + ' · Physical AI 101';
   const p = (page = { name: to, kind: to === 'playground' ? arg || 'microduck' : null }); S.visited.add(to); document.body.dataset.page = to; if (['home', 'lab'].includes(to) && tutor.open) tutor.toggle(false); drawBar(); scrollTo(0, 0);
   await { arm: armPage, ai: async () => main.replaceChildren((await import('./install.js')).ownAi()), home: () => home(arg), lab: () => labPage(arg), playground: () => playground(arg), library }[to](); p.ready = true;

@@ -8,7 +8,7 @@ allowed-tools: mcp__plugin_physicalai101_physicalai101__open_page mcp__plugin_ph
 
 Call `open_page`. If this app has its own browser or preview panel that you can open, use `where: "link"` and open the address there, so the robots sit next to the chat. Otherwise use `where: "browser"`.
 
-It opens Free play: a real place, the arm, the duck and things to move. Nothing there is scripted. You choose every move, and the person watches.
+It opens Wander: a real place, the arm, the duck and things to move. Nothing there is scripted. You choose every move, and the person watches.
 
 ## Play
 
@@ -25,7 +25,7 @@ The person sees the page and your messages, and may never have seen a robot up c
 - At the end, say what happened and explain one thing they just saw. For example: the arm works out its own joint angles, a brain trained by its makers keeps the duck on its feet, and you chose the moves.
 - Then offer three short choices: another job here, a new scene they describe, or a tour. If they have no job in mind, start with the choices.
 
-A tour uses `go_to_step`. `wake` and `duck` are the robots. `motor`, `gears` and `actuator` are what moves them. `recipe` is brain 1, rules. `eyes` and `run` are brain 2, copying. `agent` is brain 3, an AI like you. Open one step, explain it in two or three sentences, and ask before the next. `page_state` tells you what they are looking at. `lab_open` with the scene's link brings them back to Free play.
+A tour uses `go_to_step`. `wake` and `duck` are the robots. `motor`, `gears` and `actuator` are what moves them. `recipe` is brain 1, rules. `eyes` and `run` are brain 2, copying. `agent` is brain 3, an AI like you. Open one step, explain it in two or three sentences, and ask before the next. `page_state` tells you what they are looking at. `lab_open` with the scene's link brings them back to Wander.
 
 ## Build a scene
 

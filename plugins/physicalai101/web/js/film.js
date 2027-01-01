@@ -21,7 +21,7 @@ const BEATS = [
   { see: 'all', seg: [0, 37.1], end: true },
 ];
 const UP = { chat: 800, order: 500, motors: 240 }, HOW = BEATS.findIndex((b) => b.how), LAST = BEATS.length - 1;
-export const CAPTION = 'A real run of Codex inside VS Code, recorded on 2 January 2027. It plays 3 times faster, and the wait before “Allow” is cut. The robots are simulated.';
+export const CAPTION = 'A real run of Codex inside VS Code, recorded on 2 January 2027. It plays 3 times faster, and the wait before “Allow” is cut. Wander was still called Free play. The robots are simulated.';
 const LABEL = 'The message is pasted in Codex, on the right. On the left, the duck brings a strawberry to the arm, and the arm puts it in a bowl.';
 /** Words beside the picture when there is room, under it on a phone held upright. The style sheet uses the same rule. */
 const sideways = (w, hh) => w > 900 || w / hh > 1.25;

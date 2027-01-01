@@ -20,7 +20,7 @@ export function agents(text, then) {
 export function ownAi() {
   const GOAL = 'Open the robots and give me two ideas to try.', pre = h('pre', ask(GOAL, '')), pick = () => agents((id) => (pre.textContent = ask(GOAL, '', id)), () => {}), page = document.createDocumentFragment();
   page.append(h('section.own', h('h1', 'Use your own AI.'), h('p.own-line', 'Pick your AI and paste in its chat. It opens the robots, plays and explains.'), pick(), h('details.own-see', h('summary', 'See the message'), pre)), film(),
-    h('section.own.own-end', h('h2', 'Your turn.'), h('p.own-line', 'Pick your AI and paste in its chat.'), pick(), h('p.own-more', 'Or pick a place and a job first, in ', h('a', { href: '#/lab' }, 'Free play'), '.'),
+    h('section.own.own-end', h('h2', 'Your turn.'), h('p.own-line', 'Pick your AI and paste in its chat.'), pick(), h('p.own-more', 'Or pick a place and a job first, in ', h('a', { href: '#/lab' }, 'Wander'), '.'),
       h('p.own-more', 'Free and open source. Needs Node.js and Git. ', h('a', { href: `https://github.com/${REPO}`, target: '_blank', rel: 'noopener' }, 'Code, and other tools', icon('out'))), h('p.own-more', 'An independent project. The logos belong to their owners.')));
   return page;
 }

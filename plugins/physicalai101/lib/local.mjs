@@ -20,7 +20,7 @@ export async function ensureServer() {
   for (let i = 0; i < 40; i++) { await wait(250); if (await health()) return true; } return false;
 }
 export const seen = (h) => (h ? h.visible ?? h.pages : 0);
-/** Opens Free play. A tab that is open but covered does not count: the person has to see it. `link` is a scene to open on. */
+/** Opens Wander. A tab that is open but covered does not count: the person has to see it. `link` is a scene to open on. */
 export async function openPage({ where = 'browser', link } = {}) {
   if (!(await ensureServer())) throw new Error('The local server did not start. Is Node.js 20 or newer installed?'); const url = BASE + '/play';
   if (seen(await health())) { if (link) { const r = await call('lab_open', { link }); if (!r.ok) throw new Error(r.error); } return { open: true, url, was: true }; }

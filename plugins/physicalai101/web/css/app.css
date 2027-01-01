@@ -750,7 +750,14 @@ code{font:500 .9em/1.5 ui-monospace,Consolas,monospace}
 @keyframes cue-ring{50%{box-shadow:0 0 0 2.5px var(--ink),0 0 0 9px rgba(22,24,29,.14)}}
 @keyframes cue-slide{0%{transform:none;opacity:1}70%{transform:translateX(90px);opacity:.9}100%{transform:translateX(90px);opacity:0}}
 @keyframes cue-x{to{transform:translateX(7px)}}@keyframes cue-y{to{transform:translateY(6px)}}
-@media(prefers-reduced-motion:reduce){.nextup i,.nextup b{animation:none!important}}
+/* a button that asks for itself: its own arrow moves, then rests */
+.nudge{outline:3px solid transparent;outline-offset:1px;animation:nudge 3.2s ease-out infinite}
+.nudge:not(button){border-radius:16px}
+.nudge .i{animation:nudge-go 3.2s ease-in-out infinite}
+.agents-row.nudge .i{animation:none}
+@keyframes nudge{0%{outline-color:rgba(245,184,0,.75);outline-offset:1px}45%,100%{outline-color:rgba(245,184,0,0);outline-offset:10px}}
+@keyframes nudge-go{0%,40%,100%{transform:none}12%,30%{transform:translateX(5px)}21%{transform:translateX(1px)}}
+@media(prefers-reduced-motion:reduce){.nextup i,.nextup b,.nudge,.nudge .i{animation:none!important}.nudge{outline-color:rgba(245,184,0,.75);outline-offset:3px}}
 .room.no-chat .mode{display:none}
 .nextup [hidden]{display:none}
 
@@ -790,7 +797,7 @@ code{font:500 .9em/1.5 ui-monospace,Consolas,monospace}
 .room .foot.docked{left:0;top:0;bottom:auto;translate:none;width:340px;justify-items:start}.foot.docked .said{text-align:left}.foot.docked .said:empty{display:none}.foot.docked .askchips{justify-content:flex-start}.foot.docked .askbar input{font-size:16px;padding-right:4px}
 }
 .room.only-guide .askbar,.room.only-guide .askchips{display:none}
-/* Free play opens on the scene: one card on the left, a row of places at the bottom. "Build your own scene" brings the shelves. */
+/* Wander opens on the scene: one card on the left, a row of places at the bottom. "Build your own scene" brings the shelves. */
 .lab.show .lab-shelf,.lab.show .lab-side,.lab.show .lab-top,.lab.building .lab-guide,.lab.building .lab-strip{display:none}
 .lab-guide{position:absolute;left:20px;top:calc(var(--bar) + 16px);width:292px;max-height:calc(100% - var(--bar) - 32px);overflow:hidden auto;scrollbar-width:thin;display:grid;gap:10px;align-content:start;padding:16px;border-radius:22px;background:rgba(252,252,253,.9);backdrop-filter:blur(30px) saturate(1.7);border:1px solid rgba(255,255,255,.55);box-shadow:var(--shade)}
 .lab-guide h1{font-size:22px;line-height:1.15;letter-spacing:-.02em}
@@ -869,3 +876,19 @@ body.dark #bar{background:rgba(13,14,17,.78);color:#fff}body.dark #bar nav a{col
 .own-arm svg{display:block;width:100%;height:auto;max-height:168px}.own-arm .b{fill:#dfe3e9}.own-arm .a{fill:none;stroke:#2f6fed;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}.own-arm .j{fill:#fff}.own-arm .h{fill:#2f6fed}.own-arm .t :is(circle,rect){fill:#eceff3}.own-arm text{font:550 15px Inter,sans-serif;fill:var(--ink)}
 .warm>div{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--soft)}.warm b{font-size:22px;font-weight:650;color:var(--ink)}.warm p{position:relative;height:12px;margin:12px 0 8px;border-radius:12px;background:linear-gradient(90deg,#9db4d8,#f3c969 45%,#f0873a 72%,#e5484d)}.warm i{position:absolute;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--ink),0 3px 8px rgba(0,0,0,.25);transition:left .45s var(--ease)}
 .piece.tag p:empty{display:none}
+/* the short tour of Wander: one card, and nothing else to look at */
+.lab.touring .lab-strip,.lab.touring .lab-bars,.lab.touring .lab-drive .sub{display:none}
+.lab-guide h1.big{font-size:32px}
+.lab-guide .tour-ways{display:grid;gap:8px}
+.lab-guide .tour-ways button{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:rgba(22,24,29,.05);text-align:left;transition:background .2s}
+.lab-guide .tour-ways button:hover{background:#fff3bd}
+.lab-guide .tour-ways button:disabled{opacity:.55}
+.lab-guide .tour-ways b{display:block;font-size:16px;font-weight:600}.lab-guide .tour-ways small{display:block;font-size:14px;line-height:1.3;color:#3f4550}
+.lab-guide .tour-ways .who{flex:0 0 40px;width:40px;height:40px}.lab-guide .tour-ways .who.both{background-size:27px,27px}
+.tour-ais{flex:0 0 40px;display:grid;grid-template-columns:repeat(2,17px);gap:6px}.tour-ais img{width:17px;height:17px;display:block}
+.tour-keys,.tour-how{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15.5px;line-height:1.35}
+.tour-keys li,.tour-how li{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start}
+.tour-keys li:before,.tour-how li:before{content:"";width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(22,24,29,.25);font-size:13px;font-weight:650;display:grid;place-items:center}
+.tour-keys li.done:before{content:"✓";background:var(--sun);box-shadow:none}
+.tour-how{counter-reset:n}.tour-how li:before{counter-increment:n;content:counter(n);background:var(--sun);box-shadow:none}
+.lab-guide .how{margin-top:-8px}

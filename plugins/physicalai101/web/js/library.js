@@ -17,7 +17,7 @@ export const RESOURCES = [
   R('Robotics plugins for Antigravity', 'Google DeepMind', 'https://github.com/google-deepmind/robotics-antigravity-plugin', 'Skills that help a coding agent set up an SO-101, build simulations and move safely.', ['SO-101', 'Agents', 'Simulation'], 'Code', 'A coding agent'),
   R('Control an SO-101 with an AI agent', 'Seeed Studio', 'https://wiki.seeedstudio.com/so_arm101_google_deepmind_plugin_control/', 'From setup to picking up a banana by talking to an agent.', ['SO-101', 'Agents'], 'Guide', 'SO-101 and two cameras'),
   R('MuJoCo documentation', 'Google DeepMind', 'https://mujoco.readthedocs.io/en/stable/overview.html', 'How the physics engine behind this app works.', ['Simulation'], 'Guide', 'Nothing'),
-  R('SimReady Assets', 'NVIDIA', 'https://huggingface.co/datasets/nvidia/simready-assets', 'Thousands of 3D objects with real sizes and weights. Free play uses them.', ['Simulation'], 'Data', 'Nothing'),
+  R('SimReady Assets', 'NVIDIA', 'https://huggingface.co/datasets/nvidia/simready-assets', 'Thousands of 3D objects with real sizes and weights. Wander uses them.', ['Simulation'], 'Data', 'Nothing'),
   R('MuJoCo Playground', 'Google DeepMind', 'https://playground.mujoco.org/', 'Open environments for training walking and grasping quickly.', ['Simulation'], 'Code', 'GPU or free Colab'),
   R('SmolVLA', 'Hugging Face', 'https://huggingface.co/lerobot/smolvla_base', 'A small open vision-language-action model to fine-tune on your own arm.', ['SO-101', 'Models'], 'Model', 'GPU'),
   R('Isaac GR00T', 'NVIDIA', 'https://github.com/NVIDIA/Isaac-GR00T', 'Open robot foundation model with fine-tuning guides.', ['Models'], 'Model', 'Large GPU or cloud'),

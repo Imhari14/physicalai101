@@ -17,7 +17,7 @@ export class Driver {
       this.beakBtn = h('button.btn.primary', { title: 'Space bar', onclick: (e) => { e.currentTarget.blur(); this.beak(); } }, 'Pick up'); el = h('div.lab-pad.duck', P.el, h('div.row2', this.beakBtn, h('button.btn', { title: 'Q', onclick: (e) => { e.currentTarget.blur(); L.sound.quack('happy'); } }, 'Quack')), h('p.sub', 'Arrow keys walk and turn. Space uses the beak: pick up, put down.')); this.off = () => { P.off(); ac.abort(); }; this.follow();
     }
     addEventListener('keydown', (e) => { if (typing(e) || e.repeat) { if (e.code === 'Space' && !typing(e)) e.preventDefault(); return; } if (e.code === 'Space') { e.preventDefault(); if (who === 'duck') this.beak(); else rec.toggle(); } if (e.code === 'KeyQ' && who === 'duck') L.sound.quack('happy'); }, { signal: ac.signal });
-    el.querySelector('.row2').append(done); this.el.replaceChildren(el); this.draw();
+    if (!L.tour) el.querySelector('.row2').append(done); this.el.replaceChildren(el); this.draw();
   }
   /** The camera walks along with the duck. */
   follow() { const L = this.L, st = L.st; if (this.who !== 'duck' || !L.view) return; const p = L.w.duck.pose, d = st.camera.position.clone().sub(st.controls.target), far = Math.min(1.35, Math.max(0.7, d.length())); d.setLength(far); if (d.y < 0.42) d.y = 0.42; st.look({ from: [p.x + d.x, d.y + 0.08, -p.y + d.z], at: [p.x, 0.0, -p.y], time: 0.9 }); st.follow = { bodies: [null, L.view.bodies[L.w.duck.trunk]] }; }
@@ -25,7 +25,7 @@ export class Driver {
   /** What the beak could take from here: the nearest small thing, within a few steps. */
   near() { const w = this.L.w, p = w.duck.pose, d = (i) => { const a = w.at(i); return Math.hypot(a[0] - p.x - 0.07 * Math.cos(p.yaw), a[1] - p.y - 0.07 * Math.sin(p.yaw)); }; return w.items.filter((i) => d(i) < 0.4).sort((a, b) => !!w.beakFit(a).no - !!w.beakFit(b).no || d(a) - d(b))[0]; }
   beak() {
-    const L = this.L, w = L.w; if (L.busy) return; if (w.mouthful) { L.act(() => L.doDuck({ do: 'drop' })); return; } const it = this.near(); if (!it) { L.act(async () => { L.say('Nothing close enough. Walk up to something small.'); await w.peck(); w.mouthTo = 0; }); return; }
+    const L = this.L, w = L.w; if (L.busy) return; L.tour?.tick('beak'); if (w.mouthful) { L.act(() => L.doDuck({ do: 'drop' })); return; } const it = this.near(); if (!it) { L.act(async () => { L.say('Nothing close enough. Walk up to something small.'); await w.peck(); w.mouthTo = 0; }); return; }
     const f = w.beakFit(it); if (f.no) { L.say(`The ${it.label.toLowerCase()} won’t fit. ${f.no}`, 'bad'); return; } L.act(() => L.doDuck({ do: 'pick', it }));
   }
 

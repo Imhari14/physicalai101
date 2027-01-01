@@ -55,7 +55,7 @@ export const STEPS = [
   // ---- learned ----
   { id: 'eyes', of: 'learned', title: 'Give it eyes.', text: 'The second kind of brain can look. The robot now has two cameras. ' + (TOUCH ? 'Drag the red cube' : 'Move the red cube with your arrow keys') + ' and watch it move in both pictures.', start: (R) => R.arm.reset(), pieces: [...cameras(), ...keys('cube')], done: (R) => R.flags.redMoved,
     after: 'Now it can see the cube move. But it still has to decide what to do. Try making those decisions yourself.', next: 'Be the brain' },
-  { id: 'policy', of: 'learned', title: 'You’re the brain.', text: 'Look at the pictures and press the buttons in the right order to lift the red cube.', start: (R) => R.fresh(),
+  { id: 'policy', of: 'learned', title: 'You’re the brain.', text: 'Look at the pictures and use the buttons in the right order to lift the red cube.', start: (R) => R.fresh(),
     pieces: [...cameras(), { type: 'buttons', key: 'moves', actions: [{ label: 'Go above red', do: 'above' }, { label: 'Open and lower', do: 'lower' }, { label: 'Close fingers', do: 'close' }, { label: 'Lift', do: 'lift' }] }], done: (R) => R.flags.byHand,
     after: 'You made the decisions. You looked, then chose the next move, again and again. In a robot, the part that does this is called a policy. Next, see how a robot can learn one.', next: 'How does it learn?' },
   { id: 'amount', of: 'learned', title: 'It learns by copying.', text: 'In the video, a person is steering a real SO-101 to show it the job. The cameras and the six joint angles are recorded each time.',
@@ -63,7 +63,7 @@ export const STEPS = [
   { id: 'run', of: 'learned', title: 'Tell it what to do.', text: 'This AI model learned from those recordings. Type “pick up the red cube”.', robot: true, pieces: [{ type: 'flow' }],
     hint: (R) => { if (R.pilot?.on) return 'Watch the arm. The model looks at the pictures and decides each move.'; const c = R.flags.colors; return !c ? '' : c.size === 1 ? 'Now ask for a different colour.' : [...c].map(([k, v]) => `${k}: ${v}`).join(' · '); }, done: (R) => R.flags.colors?.size >= 2,
     after: 'It chose those moves itself. Nobody wrote the steps this time. The model looked at the pictures, read your sentence and decided how to move.', next: 'What did I just run?' },
-  { id: 'model', of: 'learned', title: 'You ran a VLA.', robot: true, text: 'VLA is short for vision-language-action. It takes in pictures and words, and gives out movement. The yellow button shows you how.', start: (R) => R.openModel(),
+  { id: 'model', of: 'learned', title: 'You ran a VLA model.', robot: true, text: 'VLA is short for vision-language-action. It takes in pictures and words, and gives out movement. The yellow button shows you how.', start: (R) => R.openModel(),
     pieces: [{ type: 'inside' }], done: (R) => R.flags.opened,
     after: 'That’s all four parts. Ours is very small: it has 3.3 million numbers inside and only knows this table. SmolVLA, a model people use on real arms, has 450 million.', next: 'Try a third brain' },
   // ---- agentic ----

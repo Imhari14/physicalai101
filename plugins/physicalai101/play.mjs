@@ -38,7 +38,7 @@ async function start(link) {
   const opening = openPage({ link }), adding = process.env.STUDIO_NO_PLUGIN ? '' : addPlugin().catch(() => ''); firstTime(); // opens first; the plug-in is added meanwhile
   const o = await opening; if (!o.open) say(`The browser did not open by itself. Ask the person to open ${o.url} and then go on.`);
   const s = o.open ? await call('lab_state', {}) : null, note = await adding;
-  if (o.open) say(`Free play of Physical AI 101 is open in the person's browser: ${o.url}`);
+  if (o.open) say(`Wander, in Physical AI 101, is open in the person's browser: ${o.url}`);
   say(`
 You now move two simulated robots, an SO-101 arm and a small walking duck, in a real place with real objects. The person is watching. Nothing is scripted: you choose every move.
 

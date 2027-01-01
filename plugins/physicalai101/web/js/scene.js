@@ -1,4 +1,4 @@
-// A Free play scene written as plain text, so it fits in a link and an AI can copy it without mistakes.
+// A Wander scene written as plain text, so it fits in a link and an AI can copy it without mistakes.
 // name:Breakfast;place:comfy_cafe,0,oak;arm:0,0,0;duck:0.05,0.42,0;put:kitchenware_bowl_q01,0.25,-0.05,0
 const enc = (t) => encodeURIComponent(t).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase()), nums = (a) => a.map((v) => +(+v).toFixed(3)).join(',');
 export function toText(d) {
