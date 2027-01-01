@@ -19,9 +19,9 @@ export function agents(text, then) {
 }
 export function ownAi() {
   const GOAL = 'Open the robots and give me two ideas to try.', pre = h('pre', ask(GOAL, '')), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const video = h('video', { src: '/media/codex-run.mp4', poster: '/media/codex-run.jpg', loop: true, playsinline: true, preload: 'metadata', 'aria-label': 'Codex, in the chat on the right, is asked to stack three cubes and walk the duck over. The robots on the left do it.' }); video.muted = true; if (still) video.controls = true; else video.autoplay = true;
+  const video = h('video', { src: '/media/codex-run.mp4', poster: '/media/codex-run.jpg', loop: true, playsinline: true, preload: 'metadata', 'aria-label': 'The message is pasted in Codex, on the right. On the left, the duck brings a strawberry to the arm, and the arm puts it in a bowl.' }); video.muted = true; if (still) video.controls = true; else video.autoplay = true;
   return h('section.own', h('h1', 'Use your own AI.'), h('p.own-line', 'Pick your AI and paste in its chat. It opens the robots, plays and explains.'), agents((id) => (pre.textContent = ask(GOAL, '', id)), () => {}), h('details.own-see', h('summary', 'See the message'), pre),
-    h('figure', video, h('figcaption', 'A real run of Codex inside VS Code, recorded on 1 January 2027. It plays 3 times faster. The robots are simulated.')),
+    h('figure', video, h('figcaption', 'A real run of Codex inside VS Code, recorded on 2 January 2027. It plays 3 times faster, and the wait before “Allow” is cut. The robots are simulated.')),
     h('p.own-more', 'Then pick a place and a job in ', h('a', { href: '#/lab' }, 'Free play'), '.'),
     h('p.own-more', 'Free and open source. Needs Node.js and Git. ', h('a', { href: `https://github.com/${REPO}`, target: '_blank', rel: 'noopener' }, 'Code, and other tools', icon('out'))), h('p.own-more', 'An independent project. The logos belong to their owners.'));
 }
