@@ -35,7 +35,7 @@ export class Room {
   // ---- the opening: the arm comes together, hears a sentence, looks, decides and moves. That is physical AI. ----
   introText() {
     this.introOn = true; const room = this.host.parentElement; room.classList.add('intro');
-    this.caption.replaceChildren(h('h1', 'What is physical AI?'), h('p', 'It’s AI with a body. It looks, decides and moves real things. Meet two small robots, see what moves them, then give the arm three kinds of brain.'), h('div.acts', h('button.btn.primary.big', { onclick: () => this.begin() }, this.S.lessons.wake ? 'Keep going' : 'Get started', icon('arrow')), h('a.skip3', { href: '#/ai' }, 'Use your own AI')), h('p.free', 'Runs in your browser. You don’t need a robot or any background.')); this.caption.classList.add('in'); this.drawAi();
+    this.caption.replaceChildren(h('h1', 'Give AI a body.'), h('p', 'That’s physical AI. Two small robots live on this page. Drive them yourself, learn what makes them move, or let your own AI take over.'), h('div.acts', h('a.btn.primary.big', { href: '#/wander' }, 'Play with the robots', icon('arrow')), h('button.btn.big', { onclick: () => this.begin() }, this.S.lessons.wake ? 'Back to the lessons' : 'Learn how they work')), h('p.free', 'Free, in your browser. No robot needed.')); this.caption.classList.add('in'); this.drawAi();
     this.loopEl = h('div.loop3', ['Look', 'Decide', 'Move'].map((t) => h('span', t))); this.pill = h('div.order', h('span'), h('i', icon('send'))); this.order = h('div.demo', { 'aria-hidden': 'true' }, this.loopEl, this.pill); room.append(this.order);
   }
   drawAi() {}

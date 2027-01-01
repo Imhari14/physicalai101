@@ -1,12 +1,12 @@
 # Physical AI 101
 
-**What is physical AI? Meet two small robots, see what moves them, then give a robot arm three kinds of brain and compare them.**
+**Give AI a body. Drive two small robots in your browser, learn what makes them move, or let your own AI take over.**
 
 A simulated SO-101 robot arm that your own AI can move. Ask Claude Code, Codex or another coding tool to "stack all three cubes", and watch the arm do it in a browser page next to your chat. You need no robot, no key and no account.
 
 **[Try it live](https://physicalai101.pages.dev)**: the lessons and Wander run in your browser, with nothing to install.
 
-[![The home page: a yellow robot arm and a small walking duck robot](plugins/physicalai101/web/media/share.png)](https://physicalai101.pages.dev)
+[![A yellow robot arm holding a strawberry over a bowl, with a small walking duck robot beside it](plugins/physicalai101/web/media/share.jpg)](https://physicalai101.pages.dev)
 
 ## Quick start
 

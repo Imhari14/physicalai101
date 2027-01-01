@@ -1,6 +1,6 @@
 {
   "name": "physicalai101",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "A robot arm your AI can move. Opens a simulated SO-101 arm in your browser, next to your chat. No robot, no key, no account.",
   "type": "module",
   "license": "Apache-2.0",

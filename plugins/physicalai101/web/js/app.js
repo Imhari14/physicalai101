@@ -25,7 +25,7 @@ const tutor = { pick: null, name: null, providers: null, open: false, load: asyn
 // ---------- top bar ----------
 // One story, one row of chapters. The first five are steps in the room, then all three brains side by side, then Wander.
 const NAV = [...MOMENTS.map(([id, t]) => { const all = STEPS.filter((s) => s.of === id); return { id, t, first: all[0].id, all }; }), { id: 'lab', t: 'Wander' }];
-const NAMES = { home: 'What is physical AI?', arm: 'Robot arm', ai: 'Use your own AI', lab: 'Wander', playground: 'Playground', library: 'Library' };
+const NAMES = { home: 'Give AI a body', arm: 'Robot arm', ai: 'Use your own AI', lab: 'Wander', playground: 'Playground', library: 'Library' };
 function drawBar() {
   const n = page?.name === 'home' ? (room && !room.introOn && (room.step?.of || STEPS.find((s) => s.id === room.at)?.of)) : page?.name, snd = h('button.round', { 'aria-label': sound.on ? 'Turn sound off' : 'Turn sound on', 'aria-pressed': String(sound.on), onclick: () => { sound.toggle(); drawBar(); } }, icon(sound.on ? 'sound' : 'mute'));
   bar.replaceChildren(h('a.brand', { href: '#/home', 'aria-label': 'Physical AI 101' }, h('span.mark'), h('span', 'Physical AI 101')),
