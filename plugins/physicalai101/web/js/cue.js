@@ -41,12 +41,12 @@ export class Cue {
   draw() {
     const pages = this.pages(), w = wanted(pages), now = performance.now(), key = w ? w.at + (w.say || w.el.textContent) : ''; if (key !== this.key) { this.key = key; this.since = now; }
     const show = w && !this.down && now - this.since > 500 && now - this.last > 900; this.root.hidden = !show; if (!show) return;
-    let r, side; const W = innerWidth, small = W <= 900, card = w.el?.closest('.piece'), slide = w.el?.type === 'range';
+    let r, side; const W = innerWidth, small = W <= 900, card = w.el?.closest('.piece,.foot.docked'), slide = w.el?.type === 'range';
     if (w.p) { const s = this.screen([w.p[0], w.p[1], w.p[2]]); r = { left: s[0] - 24, top: s[1] - 24, width: 48, height: 48 }; side = 'top'; } else { r = w.el.getBoundingClientRect(); if (slide) { const f = (w.el.value - w.el.min) / (w.el.max - w.el.min), k = 26; r = { left: r.left + f * (r.width - k), top: r.top + r.height / 2 - k / 2, width: k, height: k }; } }
     const below = r.top + r.height > innerHeight - 4; if (r.top + r.height < 56) { this.root.hidden = true; return; } this.ring.hidden = below; this.pill.hidden = false; // on a phone the control can be further down the page
     const say = below ? 'Scroll down' : w.say || 'Press this'; if (this.word.textContent !== say) this.word.textContent = say; const pw = this.pill.offsetWidth, ph = this.pill.offsetHeight, g = 14, cy = r.top + r.height / 2; let x, y;
     if (!side) { if (card && !small) side = card.getBoundingClientRect().left > W / 2 ? 'left' : 'right'; else if (small && !below) { const free = card && !slide && r.left + r.width + g + pw + 12 < W && !seen(w.el.nextElementSibling); side = free ? 'right' : 'bottom'; this.pill.hidden = !free && !slide; } else side = 'top'; }
-    const c = card && !small ? card.getBoundingClientRect() : r, edge = card?.classList.contains('bare') ? r : c;
+    const edge = card && !small ? card.getBoundingClientRect() : r; // beside the whole card, so it never covers the next button
     if (side === 'left') { x = edge.left - g - pw; y = cy - ph / 2; } else if (side === 'right') { x = edge.left + edge.width + g; y = cy - ph / 2; } else { x = r.left + r.width / 2 - pw / 2; y = side === 'top' ? r.top - g - ph : r.top + r.height + g; }
     if (below) { side = 'top'; x = W / 2 - pw / 2; y = innerHeight - ph - 22; }
     x = Math.max(8, Math.min(W - pw - 8, x)); this.pill.dataset.side = side; this.pill.style.translate = `${x}px ${y}px`; const o = w.p ? 0 : 5; Object.assign(this.ring.style, { translate: `${r.left - o}px ${r.top - o}px`, width: r.width + 2 * o + 'px', height: r.height + 2 * o + 'px' }); this.ring.className = w.p || slide ? 'round' : w.el.tagName === 'BUTTON' || w.el.tagName === 'INPUT' ? 'pill' : ''; this.ring.dataset.slide = slide ? 1 : 0;

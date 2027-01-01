@@ -76,12 +76,15 @@ export class Stage {
   }
   mount(host) { this.ro.disconnect(); this.host = host; host.prepend(this.el); this.ro.observe(host); this.resize(); }
   unmount() { this.ro.disconnect(); this.el.remove(); this.host = null; }
-  resize() { if (!this.host) return; const w = this.host.clientWidth, h = this.host.clientHeight; if (!w || !h) return; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; if (this.eye) { this.eye.aspect = w / h; this.eye.updateProjectionMatrix(); } const lift = Math.min(0.6, this.cover / h) / 2, sx = w > 900 ? this.shift : 0; this.camera.zoom = 1 - lift * 1.1; if (sx || lift) this.camera.setViewOffset(w, h, -w * sx, h * lift, w, h); else this.camera.clearViewOffset(); this.camera.updateProjectionMatrix(); this.draw(); }
+  resize() { if (!this.host) return; const w = this.host.clientWidth, h = this.host.clientHeight; if (!w || !h) return; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; if (this.eye) { this.eye.aspect = w / h; this.eye.updateProjectionMatrix(); } this.offset(w, h); this.draw(); }
+  offset(w, h) { const lift = Math.min(0.6, this.cover / h) / 2, sx = w > 900 ? this.shift : 0; this.camera.zoom = 1 - lift * 1.1; if (sx || lift) this.camera.setViewOffset(w, h, -w * sx, h * lift, w, h); else this.camera.clearViewOffset(); this.camera.updateProjectionMatrix(); }
+  /** Glide the middle of the picture sideways, so the robot stands in the part the guide and the camera views leave free. */
+  centre(v) { this.shiftTo = v; }
   /** Keep the robot in the part of the picture that the controls (px tall) do not cover. */
   setCover(px) { if (Math.abs(px - this.cover) > 1) { this.cover = px; this.resize(); } }
   show(views) { for (const v of this.views) this.scene.remove(v.root); this.views = views; for (const v of views) { this.scene.add(v.root); v.update(); } this.follow = null; }
-  look({ from, at, time = 1.1, shift = 0, orbit = true }) {
-    this.shift = shift; this.controls.enabled = orbit; this.el.style.touchAction = orbit ? 'none' : 'auto'; this.resize(); this.userMoved = false;
+  look({ from, at, time = 1.1, shift, orbit = true }) {
+    if (shift !== undefined) this.shift = this.shiftTo = shift; this.controls.enabled = orbit; this.el.style.touchAction = orbit ? 'none' : 'auto'; this.resize(); this.userMoved = false;
     if (!time || matchMedia('(prefers-reduced-motion: reduce)').matches) { this.camera.position.set(...from); this.controls.target.set(...at); this.fly = null; return; }
     this.fly = { t: 0, time, p0: this.camera.position.clone(), a0: this.controls.target.clone(), p1: new THREE.Vector3(...from), a1: new THREE.Vector3(...at) };
   }
@@ -102,6 +105,7 @@ export class Stage {
   loop(t) {
     requestAnimationFrame(this.loop); const dt = Math.min(0.1, (t - this.last) / 1000); this.last = t; if (!this.host || document.hidden || this.hold) return;
     for (const v of this.views) { v.world.advance(dt); v.update(); }
+    if (Math.abs((this.shiftTo ?? this.shift) - this.shift) > 0.0003) { this.shift += (this.shiftTo - this.shift) * (1 - Math.exp(-dt * 7)); this.offset(this.host.clientWidth, this.host.clientHeight); }
     if (this.fly) { const f = this.fly; f.t += dt / f.time; const u = Math.min(1, f.t), k = 1 - Math.pow(1 - u, 4); this.camera.position.lerpVectors(f.p0, f.p1, k); this.controls.target.lerpVectors(f.a0, f.a1, k); if (u >= 1) this.fly = null; }
     if (this.follow && !this.fly) { const g = this.follow.bodies[1], w = g.getWorldPosition(new THREE.Vector3()), d = new THREE.Vector3(w.x - this.controls.target.x, 0, w.z - this.controls.target.z).multiplyScalar(1 - Math.exp(-dt * 4)); this.controls.target.add(d); this.camera.position.add(d); }
     this.key.target.position.copy(this.controls.target).setY(0); this.key.position.copy(this.key.target.position).add(this.back?.sunAt || SUN); this.back?.step(dt); this.flair?.step(dt);
@@ -116,7 +120,7 @@ export class Stage {
   }
   /** Has anything changed enough to see? 1 is only the camera, 2 is a robot, an object or the light. */
   moved() {
-    const now = [], cam = this.cam; cam.updateWorldMatrix(true, false); for (const e of cam.matrixWorld.elements) now.push(e * 4); now.push(cam.fov, cam.zoom); const own = now.length; now.push(this.key.position.x, this.key.position.y, this.key.position.z);
+    const now = [], cam = this.cam; cam.updateWorldMatrix(true, false); for (const e of cam.matrixWorld.elements) now.push(e * 4); now.push(cam.fov, cam.zoom, this.shift * 4); const own = now.length; now.push(this.key.position.x, this.key.position.y, this.key.position.z);
     for (const v of this.views) for (const b of v.bodies) now.push(b.position.x, b.position.y, b.position.z, b.quaternion.x * 0.1, b.quaternion.y * 0.1, b.quaternion.z * 0.1, b.quaternion.w * 0.1);
     const old = this.seen; if (!old || old.length !== now.length) { this.seen = now; return 2; } let what = 0; for (let i = 0; i < now.length; i++) if (Math.abs(now[i] - old[i]) > 0.0002) { what = i < own ? 1 : 2; if (what === 2) break; } if (what) this.seen = now; return what;
   }

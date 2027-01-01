@@ -783,3 +783,16 @@ code{font:500 .9em/1.5 ui-monospace,Consolas,monospace}
 .lab-hand textarea{width:100%;resize:none;padding:12px 14px;border:0;border-radius:14px;background:#eef1f5;font:inherit;font-size:16px;line-height:1.45;color:var(--ink)}.lab-hand textarea:focus{outline:2px solid var(--ink)}
 .lab-hand .sub{margin:0}.lab-hand .sub a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}.btn.sun{background:var(--sun);color:var(--ink);font-weight:600;white-space:nowrap}
 @media(max-width:560px){.lab-top .lab-title{display:none}}
+/* One reading order: the guide runs down the left, the picture fills the rest. */
+.caption .do:empty{display:none}
+.caption .do.changed{animation:next-do .6s var(--ease)}
+@keyframes next-do{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+@media(min-width:901px){
+.caption{width:340px}.caption h1{font-size:clamp(32px,3vw,46px)}.caption .do{max-width:none}.caption .do.changed{color:var(--ink)}
+.tight .caption{top:76px}.tight .caption h1{font-size:30px}.tight .caption p{font-size:16px;line-height:1.4;margin-top:8px}
+.piece.step-card,.piece.wide.step-card{width:340px}.tight .piece.step-card:not(.bare){padding:12px 16px}.tight .step-card .then{display:none}.tight .step-card .then+h3{margin-top:8px}.tight .step-card .pairs{margin-top:6px}.piece.step-card.bare{width:340px}.piece.step-card.bare .acts{margin-top:0}
+.piece.tag{width:max-content;max-width:190px;padding:8px 12px 9px;border-radius:13px;transition:none;pointer-events:none}.piece.tag h3{font-size:15px;padding:0}.piece.tag p{font-size:13.5px;line-height:1.35;margin-top:1px}
+.piece.away{visibility:hidden;pointer-events:none}
+.room .foot.docked{left:0;top:0;bottom:auto;translate:none;width:340px;justify-items:start}.foot.docked .said{text-align:left}.foot.docked .said:empty{display:none}.foot.docked .askchips{justify-content:flex-start}.foot.docked .askbar input{font-size:16px;padding-right:4px}
+}
+.room.only-guide .askbar,.room.only-guide .askchips{display:none}
