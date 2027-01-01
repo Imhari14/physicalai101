@@ -698,11 +698,13 @@ code{font:500 .9em/1.5 ui-monospace,Consolas,monospace}
 .lab-idea.job{display:flex;gap:12px;align-items:center}
 .lab-idea.job .t{display:grid;gap:2px;margin:0;min-width:0}
 .lab-idea.job .t b{color:var(--ink)}
-.who{flex:none;width:34px;height:34px;border-radius:50%;background:var(--sun) center/22px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316181d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21h8M8 21v-6l-2-7 8-3 4 5M18 10l-2.500 3M18 10l2.500 2.500'/%3E%3C/svg%3E")}
-.who.duck{background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316181d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9a5 5 0 0 1 10 0h4v3H6zM13 8h.01M10 12v5M10 17l-2 4H5M12 17l2 4h3M10 17h2v-5'/%3E%3C/svg%3E");box-shadow:inset 0 0 0 1px rgba(22,24,29,.15)}
-.who.both{background-size:19px}
+/* pictures of the real robots, taken from their own 3D files */
+.who{flex:none;width:52px;height:52px;background:url("/media/arm.webp") center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(22,24,29,.22))}
+.who.duck{background-image:url("/media/duck.webp")}
+.who.both{background-image:url("/media/arm.webp"),url("/media/duck.webp");background-size:34px,34px;background-position:left bottom,right -6px top}
 .jobgo{display:inline-flex;align-items:center;gap:8px;padding-left:8px}
-.jobgo .who{width:28px;height:28px;background-size:18px}
+.jobgo .who{width:36px;height:36px}
+.jobgo .who.both{background-size:24px,24px}
 .lab-seg.wrap{flex-wrap:wrap}
 /* driving a robot with the keys */
 .lab-drive{width:min(540px,100%);background:rgba(252,252,253,.88);backdrop-filter:blur(30px) saturate(1.7);border:1px solid rgba(255,255,255,.55);border-radius:22px;box-shadow:var(--shade);padding:12px 14px}
