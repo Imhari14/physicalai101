@@ -37,3 +37,5 @@ export function md(text) {
   }
   if (code) out.append(h('pre', code.join('\n'))); return out;
 }
+/** Who made this. Shown on the home page, after the last lesson and at the foot of the scrolling pages, nowhere else. */
+export const madeBy = () => h('span.made', 'Made by ', h('a', { href: 'https://www.linkedin.com/in/imhari-pv', target: '_blank', rel: 'noopener', 'aria-label': 'Hari on LinkedIn' }, 'Hari'));

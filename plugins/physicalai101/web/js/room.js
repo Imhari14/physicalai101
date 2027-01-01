@@ -1,5 +1,5 @@
 // The room: the robot fills the page, and the interface grows out of it.
-import * as THREE from '../vendor/three/three.module.js'; import { h, icon, post, toast } from './ui.js'; import { loadArm, loadDuck, wilson } from './runtime.js'; import { RobotView } from './stage.js'; import { Eyes } from './eyes.js';
+import * as THREE from '../vendor/three/three.module.js'; import { h, icon, post, toast, madeBy } from './ui.js'; import { loadArm, loadDuck, wilson } from './runtime.js'; import { RobotView } from './stage.js'; import { Eyes } from './eyes.js';
 import { VLA, Pilot, meaning } from './vla.js'; import { Expert, randomScene } from './expert.js'; import { ArmSim, CUBE, COLORS, ARM_READY } from './sim.js'; import { Pieces, PARTS, TYPES, partOfBody } from './pieces.js'; import { STEPS, FAR_VIEW, NEAR_VIEW, TOUCH } from './journey.js'; import { Companion } from './companion.js'; import { MotorView } from './motor.js'; import { TakeOut } from './takeout.js'; import { Replay } from './replay.js';
 // Separated targets keep the two language and camera comparisons reproducible.
 const brainsTable = [[0.22, 0.02, 0.3], [0.27, 0.09, 0], [0.19, 0.1, 0]]; // a table all three brains can manage
@@ -35,7 +35,7 @@ export class Room {
   // ---- the opening: the arm comes together, hears a sentence, looks, decides and moves. That is physical AI. ----
   introText() {
     this.introOn = true; const room = this.host.parentElement; room.classList.add('intro');
-    this.caption.replaceChildren(h('h1', 'Give AI a body.'), h('p', 'That’s physical AI. Two small robots live on this page. Drive them yourself, learn what makes them move, or let your own AI take over.'), h('div.acts', h('a.btn.primary.big', { href: '#/wander' }, 'Play with the robots', icon('arrow')), h('button.btn.big', { onclick: () => this.begin() }, this.S.lessons.wake ? 'Back to the lessons' : 'Learn how they work')), h('p.free', 'Free, in your browser. No robot needed.')); this.caption.classList.add('in'); this.drawAi();
+    this.caption.replaceChildren(h('h1', 'Give AI a body.'), h('p', 'That’s physical AI. Two small robots live on this page. Drive them yourself, learn what makes them move, or let your own AI take over.'), h('div.acts', h('a.btn.primary.big', { href: '#/wander' }, 'Play with the robots', icon('arrow')), h('button.btn.big', { onclick: () => this.begin() }, this.S.lessons.wake ? 'Back to the lessons' : 'Learn how they work')), h('p.free', 'Free, in your browser. No robot needed. ', madeBy())); this.caption.classList.add('in'); this.drawAi();
     this.loopEl = h('div.loop3', ['Look', 'Decide', 'Move'].map((t) => h('span', t))); this.pill = h('div.order', h('span'), h('i', icon('send'))); this.order = h('div.demo', { 'aria-hidden': 'true' }, this.loopEl, this.pill); room.append(this.order);
   }
   drawAi() {}
@@ -105,6 +105,7 @@ export class Room {
     if (this.step.id === 'duck') for (const x of [...this.pieces.live]) if (x.spec.type === 'note') this.pieces.drop(x.key); // it is lying down now: do not cover it
     const after = typeof this.step.after === 'function' ? this.step.after(this) : this.step.after;
     if (after) { const [, head, rest] = after.match(/^(.+?[.!?])\s*(.*)$/s); this.say(head, rest, [b]); } else { this.caption.append(h('div.acts', b)); this.pieces.place(); }
+    if (!nx) this.caption.append(h('p.free', madeBy())); // the last lesson
   }
   /** What stands on the table: the arm, or one motor taken out of it. The camera moves to whatever the step is about. */
   setScene(s, out) { // `out`: the motor is about to be taken out of the arm, so the arm stays on screen

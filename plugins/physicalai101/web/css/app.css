@@ -892,3 +892,4 @@ body.dark #bar{background:rgba(13,14,17,.78);color:#fff}body.dark #bar nav a{col
 .tour-keys li.done:before{content:"✓";background:var(--sun);box-shadow:none}
 .tour-how{counter-reset:n}.tour-how li:before{counter-increment:n;content:counter(n);background:var(--sun);box-shadow:none}
 .lab-guide .how{margin-top:-8px}
+.made{white-space:nowrap}.intro .caption .free .made{display:block;margin-top:4px}.made a{display:inline;color:inherit;font-weight:550;text-decoration:underline;text-underline-offset:3px;pointer-events:auto;padding:8px 2px;margin:-8px -2px}.made a:hover{color:var(--ink)}.caption>.free:has(.made:only-child){margin-top:18px;font-size:15px;color:var(--soft)}

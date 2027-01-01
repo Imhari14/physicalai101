@@ -1,4 +1,4 @@
-import { $, h, icon, slider, toast, post, getJSON } from './ui.js';
+import { $, h, icon, slider, toast, post, getJSON, madeBy } from './ui.js';
 import { RESOURCES, TOPICS, search } from './library.js';
 import { controls } from './controls.js';
 import { loadArm, loadDuck, policyFrom } from './runtime.js';
@@ -81,7 +81,7 @@ function library() {
   let topic = 'All'; const q = h('input', { type: 'search', placeholder: 'Search', 'aria-label': 'Search resources', oninput: () => draw() }), list = h('ul.res'), chips = h('div.chips', { role: 'group', 'aria-label': 'Topic' });
   const draw = () => { const r = search(q.value).filter((x) => topic === 'All' || x.topics.includes(topic)); chips.replaceChildren(...TOPICS.map((t) => h('button', { 'aria-pressed': String(t === topic), onclick: () => { topic = t; draw(); } }, t)));
     list.replaceChildren(...(r.length ? r.map((x) => h('li', h('a', { href: x.url, target: '_blank', rel: 'noopener', onclick: () => {} }, h('div', h('h2', x.title), h('p', x.about)), h('dl', h('div', h('dt', 'From'), h('dd', x.by)), h('div', h('dt', 'Type'), h('dd', x.kind)), h('div', h('dt', 'Needs'), h('dd', x.need))), icon('out')))) : [h('li.none', 'Nothing matches. Try a shorter word.')])); };
-  main.replaceChildren(h('div.page', h('header.page-head', h('h1', 'Library'), h('p', `${RESOURCES.length} open guides, courses, code and models. Every link goes to the people who made it.`)), h('div.find', q, chips), list, h('p.credits', 'Robots in this app: SO-101 by The Robot Studio (Apache 2.0). Microduck by Pollen Robotics (software and policies Apache 2.0, 3D model CC BY-NC-SA 4.0, for non-commercial use only). Physics by MuJoCo.'))); draw();
+  main.replaceChildren(h('div.page', h('header.page-head', h('h1', 'Library'), h('p', `${RESOURCES.length} open guides, courses, code and models. Every link goes to the people who made it.`)), h('div.find', q, chips), list, h('p.credits', 'Robots in this app: SO-101 by The Robot Studio (Apache 2.0). Microduck by Pollen Robotics (software and policies Apache 2.0, 3D model CC BY-NC-SA 4.0, for non-commercial use only). Physics by MuJoCo. ', madeBy()))); draw();
 }
 
 // ---------- what the tutor can do here ----------
