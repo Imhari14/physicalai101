@@ -182,10 +182,17 @@ export class Lab {
   zoomBy(k) { const v = this.viewOf, z = this.zoomOf[v]; if (!z) return; const n = cl(z * k, ...ZOOM); this.zoomOf[v] = Math.abs(n - 1) < 0.02 ? 1 : n; this.drawZoom(); }
   zoomStep() { const c = this.st.eye, z = this.zoomOf[this.viewOf]; if (!c || !z || c.zoom === z) return; c.zoom = Math.abs(c.zoom - z) < 0.004 ? z : c.zoom + (z - c.zoom) * 0.22; c.updateProjectionMatrix(); }
   setView(k) {
-    this.viewOf = k; const st = this.st, w = this.w; this.duckCam = null; if (k === 'free') { st.setEye(null); return; } this.select(null); if (k === 'arm') { const c = wristCam(w, this.view); c.zoom = this.zoomOf.arm; st.setEye(c); return; }
-    const c = (this.duckCam = new THREE.PerspectiveCamera(70, 1, 0.01, 40)); this.headBody = w.duck.id('body', 'bottom_head_shell'); this.view.root.add(c); this.duckLook(1); c.zoom = this.zoomOf.duck; st.setEye(c);
+    this.viewOf = k; const st = this.st, w = this.w; this.duckCam = null; this.seeDuck(k !== 'duck'); if (k === 'free') { st.setEye(null); return; } this.select(null); if (k === 'arm') { const c = wristCam(w, this.view); c.zoom = this.zoomOf.arm; st.setEye(c); return; }
+    const c = (this.duckCam = new THREE.PerspectiveCamera(70, 1, 0.01, 40)); this.headBody = w.duck.id('body', 'bottom_head_shell'); this.view.root.add(c); this.duckLook(true); c.zoom = this.zoomOf.duck; st.setEye(c);
   }
-  duckLook(k = 0.2) { const c = this.duckCam, b = this.view.bodies[this.headBody]; if (!c || !b) return; const p = b.getWorldPosition(new THREE.Vector3()), y = this.w.duck.pose.yaw, f = new THREE.Vector3(Math.cos(y), 0, -Math.sin(y)), at = p.clone().addScaledVector(f, 0.075); at.y += 0.02; c.removeFromParent(); if (k === 1) c.position.copy(at); else c.position.lerp(at, k); this.dq ??= new THREE.Quaternion(); c.lookAt(c.position.clone().add(f).add(new THREE.Vector3(0, -0.28, 0))); if (k !== 1) { const q = c.quaternion.clone(); c.quaternion.copy(this.dq).slerp(q, 0.15); } this.dq.copy(c.quaternion); c.updateMatrixWorld(); }
+  /** The camera rides with the body, so walking never leaves it behind. Only the head's bobbing and the turning are smoothed, by the clock and not by the frame. */
+  duckLook(now) {
+    const c = this.duckCam, b = this.view.bodies[this.headBody], t = this.view.bodies[this.w.duck.trunk]; if (!c || !b) return; const T = performance.now(), dt = Math.min(0.2, (T - (this.dT || T)) / 1000), ease = (r) => (now ? 1 : 1 - Math.exp(-dt * r)); this.dT = T;
+    const base = t.getWorldPosition(new THREE.Vector3()), y = this.w.duck.pose.yaw, f = new THREE.Vector3(Math.cos(y), 0, -Math.sin(y)), off = b.getWorldPosition(new THREE.Vector3()).sub(base).addScaledVector(f, 0.075); off.y += 0.02;
+    this.dOff = now || !this.dOff ? off : this.dOff.lerp(off, ease(12)); c.removeFromParent(); c.position.copy(base).add(this.dOff); c.lookAt(c.position.clone().add(f).add(new THREE.Vector3(0, -0.28, 0))); this.dq ??= new THREE.Quaternion(); if (!now) c.quaternion.copy(this.dq.slerp(c.quaternion.clone(), ease(10))); this.dq.copy(c.quaternion); c.updateMatrixWorld();
+  }
+  /** A view from inside the head would show the inside of the head, so the duck does not see itself. Other cameras still do. */
+  seeDuck(on) { const m = this.w.model, t = this.w.duck.trunk; this.st.camera.layers.enable(2); this.view.bodies.forEach((g, i) => { let b = i; while (b > 0 && b !== t) b = m.body_parentid[b]; if (b === t) for (const o of g.children) if (o.isMesh) o.layers.set(on ? 0 : 2); }); }
 
   // ---------- right: ideas, duck, world ----------
   drawSide() {

@@ -5,6 +5,7 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 import os from 'node:os'; import { TOOLS } from './lib/tools.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url)), WEB = path.join(ROOT, 'web'), HOME = path.join(os.homedir(), 'physicalai101');
+const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 const PORT = +(process.env.STUDIO_PORT || 7878), HOST = process.env.STUDIO_HOST || '127.0.0.1';
 const stateFile = process.env.STUDIO_STATE || path.join(HOME, 'progress.json');
 const readState = () => { try { return JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch { return { lessons: {} }; } };
@@ -52,7 +53,7 @@ function saveFile(req, url) {
 /** The part of a link that describes a scene. Anything that does not look like one is dropped. */
 const sceneOf = (x) => { const s = String(x || '').split('#/lab/').pop(); return s.length < 6000 && /^[\w%:;,.~-]+$/.test(s) ? s : ''; }; let next = null;
 const routes = {
-  'GET /api/health': () => ({ ok: true, name: 'physicalai101', pages: clients.size, visible: [...clients].filter((c) => c.seen !== false).length }),
+  'GET /api/health': () => ({ ok: true, name: 'physicalai101', version: VERSION, pid: process.pid, pages: clients.size, visible: [...clients].filter((c) => c.seen !== false).length }),
   'GET /api/tools': () => TOOLS,
   'GET /api/state': () => readState(),
   'POST /api/state': (b) => { fs.mkdirSync(path.dirname(stateFile), { recursive: true }); fs.writeFileSync(stateFile, JSON.stringify({ lessons: b.lessons || {}, step: String(b.step || '').slice(0, 40) }, null, 2)); return { ok: true }; },

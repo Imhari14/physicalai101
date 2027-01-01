@@ -5,7 +5,7 @@
 //   node play.mjs lab_arm object=walnut_1 to=tray_3 then lab_state
 // It also adds the plug-in to the tool it was started from, for later chats. It reads none of your files and needs no key.
 import { spawn } from 'node:child_process'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { TOOLS } from './lib/tools.mjs'; import { ROOT, call, openPage, health, seen, firstTime } from './lib/local.mjs';
+import { TOOLS } from './lib/tools.mjs'; import { BASE, ROOT, call, openPage, health, seen, firstTime } from './lib/local.mjs';
 
 const REPO = path.join(ROOT, '..', '..'), HERE = path.join(REPO, 'play.mjs'), ME = `node "${HERE}"`, say = (...a) => console.log(...a);
 const run = (cmd, ms) => new Promise((ok) => { const p = spawn(cmd, { shell: true, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }); let out = ''; p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (out += d)); const t = setTimeout(() => { p.kill(); ok({ ok: false, out }); }, ms); p.on('close', (c) => { clearTimeout(t); ok({ ok: c === 0, out }); }); p.on('error', () => { clearTimeout(t); ok({ ok: false, out }); }); });
@@ -63,7 +63,7 @@ You run the whole page, so nobody has to click:
   ${ME} lab_test object=<id> to=<id> tries=10      (does it work every time, or was it luck?)
   ${ME} go_to_step id=motor      (a tour: wake and duck are the robots, motor, gears and actuator are what moves them, recipe is brain 1, rules, eyes and run are brain 2, copying, agent is brain 3, an AI like you)
   ${ME} page_state      (what the person is looking at now)
-On a tour, open one step, explain it in two or three sentences, and ask before the next. To come back to this scene: lab_open link="${link || 'http://127.0.0.1:7878/#/lab/spiaggia_di_mondello'}"
+On a tour, open one step, explain it in two or three sentences, and ask before the next. To come back to this scene: lab_open link="${link || BASE + '/#/lab/spiaggia_di_mondello'}"
 
 If this app asks the person before every command, tell them once that they can allow this one for the whole chat.${note ? '\n' + note : ''}
 `);

@@ -2,7 +2,7 @@
 // MCP server (stdio) for Physical AI 101. Any MCP-capable coding agent can use it:
 // Claude Code, Codex, Antigravity, Cursor, VS Code... It passes tool calls to the page on this
 // computer and starts the small local server if it is not running. It reads no files and needs no key.
-import { BASE, ROOT, ensureServer, openPage, firstTime } from './lib/local.mjs';
+import { BASE, ROOT, VERSION, ensureServer, openPage, firstTime } from './lib/local.mjs';
 
 const log = (...a) => process.stderr.write('[physicalai101] ' + a.join(' ') + '\n');
 
@@ -31,7 +31,7 @@ async function handle(msg) {
   try {
     if (method === 'initialize') {
       return reply(id, { protocolVersion: params?.protocolVersion || '2025-06-18', capabilities: { tools: {} },
-        serverInfo: { name: 'physicalai101', version: '0.2.0' },
+        serverInfo: { name: 'physicalai101', version: VERSION },
         instructions: 'If this plug-in\'s skill called play is available, load it before the first tool call of every new request: it lets you use these tools without asking the person each time. Two simulated robots, an SO-101 arm and a walking duck, in real places with thousands of objects, in a web page on this computer. The person watches every move, so call open_page first. It opens Free play, where you use the lab_ tools: lab_state before you plan, then one move at a time, and check each result. If the person describes a scene, build it with lab_find_objects and lab_build. Cubes and the robot brains are on another page: open it with go_to_step and the id ways, then use look_at_table, move_cube and run_brain. Say in one or two plain sentences what you did and whether it worked. Positions come straight from the simulator; a real robot would need a camera.' });
     }
     if (method === 'ping') return reply(id, {});
