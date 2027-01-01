@@ -7,8 +7,8 @@ const FLOOR = 0xe9ecf1, breathe = () => new Promise((r) => setTimeout(r));
 /** The camera on the gripper, looking at the fingertips. */
 export function wristCam(w, view) { const c = new THREE.PerspectiveCamera(72, WIDTH / HEIGHT, 0.01, 40); c.position.set(0.012, -0.062, -0.012); view.bodies[w.model.site_bodyid[w.arm.tcp]].add(c); c.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(c.position, new THREE.Vector3(0.012, 0, -0.105), new THREE.Vector3(0, 0, -1))); return c; }
 /** A second copy of the table for the cameras. The Microduck is left out: these recordings are for the arm. */
-export function makeScene(w, cache) {
-  const at = w.snap(), stub = { kind: 'lab', sim: { model: w.model, mj: w.mj }, prev: at, now: at, alpha: 1 }, view = new RobotView(stub, { cache }), t = w.duck.trunk, own = new Set(w.items.map((i) => i.body));
+export function makeScene(w) {
+  const at = w.snap(), stub = { kind: 'lab', sim: { model: w.model, mj: w.mj }, prev: at, now: at, alpha: 1 }, view = new RobotView(stub), t = w.duck.trunk, own = new Set(w.items.map((i) => i.body));
   for (const it of w.items) for (const [g, m] of it.parts || []) { const o = castLight(new THREE.Mesh(g, m)); view.bodies[it.body].add(o); }
   view.bodies.forEach((b, i) => { if (i >= t && i < t + 16 && !own.has(i)) b.visible = false; });
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.041, 0.045, 64), new THREE.MeshBasicMaterial({ color: 0x5b626d })); ring.position.set(...w.spot, 0.0008); view.place.add(ring);

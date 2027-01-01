@@ -1,25 +1,21 @@
-// One 3D stage shared by every page. It draws MuJoCo's own meshes, so what you see is what the physics uses.
+// One 3D stage shared by every page. It draws the makers' own robot parts where MuJoCo says they are.
 import * as THREE from 'three';
 import { OrbitControls } from '/vendor/three/OrbitControls.js';
 import { RoomEnvironment } from '/vendor/three/RoomEnvironment.js';
-import { shareCorners, castLight } from './lean.js';
+import { castLight } from './lean.js'; import { lookOf } from './look.js';
 import { GOAL, GOAL_R, CUBE, COLORS } from './sim.js';
 export const CUBE_HEX = { red: 0xe5484d, blue: 0x2f6fed, green: 0x2f9e63 };
 const FLOOR = 0xe9edf1, SUN = new THREE.Vector3(0.7, 1.5, 0.9);
 
 export class RobotView {
-  constructor(world, { offset = [0, 0, 0], yaw = 0, hideCube = false, cache = null } = {}) {
-    this.world = world; const { model: m, mj } = world.sim, geos = new Map(), mats = new Map();
+  constructor(world, { offset = [0, 0, 0], yaw = 0, hideCube = false } = {}) {
+    this.world = world; const { model: m, mj } = world.sim, mats = new Map();
     this.root = new THREE.Group(); this.root.rotation.x = -Math.PI / 2; this.place = new THREE.Group(); this.place.position.set(...offset); this.place.rotation.z = yaw; this.root.add(this.place);
     this.bodies = []; for (let b = 0; b < m.nbody; b++) { const g = new THREE.Group(); this.bodies.push(g); this.place.add(g); }
-    const mesh = (id) => { if (cache) { const v = m.mesh_vertadr[id] * 3, k = [m.mesh_vertnum[id], m.mesh_facenum[id], m.mesh_vert[v], m.mesh_vert[v + 1], m.mesh_vert[v + 2]].join(); if (!cache.has(k)) cache.set(k, meshGeometry(m, id)); return cache.get(k); } if (!geos.has(id)) geos.set(id, meshGeometry(m, id)); return geos.get(id); };
-    for (let g = 0; g < m.ngeom; g++) {
-      if (m.geom_type[g] !== 7 || m.geom_group[g] !== 2) continue;
-      const mi = m.geom_matid[g], c = mi >= 0 ? m.mat_rgba.slice(mi * 4, mi * 4 + 4) : m.geom_rgba.slice(g * 4, g * 4 + 4), key = [...c].map((x) => x.toFixed(2)).join();
+    for (const [dir, prefix] of world.kind === 'lab' ? [['so101', 'arm_'], ['microduck', 'duck_']] : [[world.kind, '']]) for (const { b, p, q, c, shape } of lookOf(dir)) {
+      const key = c.map((x) => x.toFixed(2)).join();
       if (!mats.has(key)) { const dark = (c[0] + c[1] + c[2]) / 3 < 0.25; mats.set(key, new THREE.MeshPhysicalMaterial({ color: new THREE.Color().setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace), roughness: dark ? 0.42 : 0.5, metalness: 0, clearcoat: dark ? 0.2 : 0.35, clearcoatRoughness: 0.45, transparent: c[3] < 0.99, opacity: c[3] })); }
-      const o = castLight(new THREE.Mesh(mesh(m.geom_dataid[g]), mats.get(key)));
-      o.position.fromArray(m.geom_pos, g * 3); const q = m.geom_quat; o.quaternion.set(q[g * 4 + 1], q[g * 4 + 2], q[g * 4 + 3], q[g * 4]);
-      this.bodies[m.geom_bodyid[g]].add(o);
+      const o = castLight(new THREE.Mesh(shape, mats.get(key))); o.position.fromArray(p); o.quaternion.set(q[1], q[2], q[3], q[0]); this.bodies[mj.mj_name2id(m, 1, prefix + b)].add(o);
     }
     if (world.kind === 'so101') {
       if (!hideCube) this.cubes = COLORS.map((c, i) => { const o = new THREE.Mesh(new THREE.BoxGeometry(CUBE * 2, CUBE * 2, CUBE * 2), new THREE.MeshPhysicalMaterial({ color: CUBE_HEX[c], roughness: 0.4, clearcoat: 0.4 })); o.castShadow = true; o.receiveShadow = true; o.userData.cube = i; this.bodies[world.sim.bodies[i]].add(o); return o; });
@@ -60,19 +56,6 @@ export class RobotView {
   }
   clearGlow() { if (!this.glow) return; this.glow.swap.forEach(([o, m]) => (o.material = m)); this.glow.mats.forEach((m) => m.dispose()); this.glow = null; }
 }
-function meshGeometry(m, id) {
-  const v0 = m.mesh_vertadr[id] * 3, f0 = m.mesh_faceadr[id] * 3, nf = m.mesh_facenum[id] * 3, n0 = m.mesh_normaladr[id] * 3;
-  const V = m.mesh_vert.slice(v0, v0 + m.mesh_vertnum[id] * 3), N = m.mesh_normal.slice(n0, n0 + m.mesh_normalnum[id] * 3), F = m.mesh_face.slice(f0, f0 + nf), FN = m.mesh_facenormal.slice(f0, f0 + nf);
-  const pos = new Float32Array(nf * 3), nor = new Float32Array(nf * 3);
-  // MuJoCo smooths normals across hard CAD edges. Where that bends the light too far, use the flat face normal.
-  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), n = new THREE.Vector3(), s = new THREE.Vector3();
-  for (let i = 0; i < nf; i += 3) {
-    A.fromArray(V, F[i] * 3); B.fromArray(V, F[i + 1] * 3); C.fromArray(V, F[i + 2] * 3); n.crossVectors(s.subVectors(B, A), C.clone().sub(A)).normalize();
-    for (let k = 0; k < 3; k++) { [A, B, C][k].toArray(pos, (i + k) * 3); s.fromArray(N, FN[i + k] * 3); (s.dot(n) > 0.8 ? s : n).toArray(nor, (i + k) * 3); }
-  }
-  return shareCorners(pos, nor, F);
-}
-
 export class Stage {
   constructor() {
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }));
@@ -84,6 +67,8 @@ export class Stage {
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: FLOOR, toneMapped: false })); fl.rotation.x = -Math.PI / 2; fl.position.y = -0.0006; s.add(fl);
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.2 })); sh.rotation.x = -Math.PI / 2; sh.receiveShadow = true; s.add(sh); this.floor = sh; this.flat = [fl, sh]; this.eye = null; this.back = null;
     this.camera = new THREE.PerspectiveCamera(32, 1, 0.02, 20); this.controls = new OrbitControls(this.camera, this.el); Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.08, maxPolarAngle: Math.PI / 2 - 0.03, minDistance: 0.2, maxDistance: 2.6, enablePan: false });
+    // Get the graphics chip ready for the robots' plastic while their files are still on the way.
+    const early = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshPhysicalMaterial({ roughness: 0.5, clearcoat: 0.35 })); early.visible = false; early.receiveShadow = early.castShadow = true; early.userData.ui = true; s.add(early); r.compileAsync(s, this.camera).catch(() => {});
     this.controls.addEventListener('start', () => { this.fly = null; this.userMoved = true; });
     this.views = []; this.last = performance.now(); this.onFrame = null; this.shift = 0; this.cover = 0; this.follow = null;
     for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'click', 'input']) addEventListener(e, () => (this.awake = performance.now() + 600), { passive: true, capture: true }); this.awake = 0; this.drawn = 0; this.seen = null; this.lazy = false; this.pace = []; this.level = 0;

@@ -1,16 +1,16 @@
 // Loads MuJoCo and the policies once, and turns them into worlds the page can show and drive.
-import { compile, meshFiles, DuckSim, ArmSim, DUCK_SCENE, ARM_SCENE, patchArmXml, patchDuckXml, PHYS_DT, CTRL_DECIM } from './sim.js';
+import { compile, light, meshFiles, DuckSim, ArmSim, DUCK_SCENE, ARM_SCENE, patchArmXml, patchDuckXml, PHYS_DT, CTRL_DECIM } from './sim.js';
 import { unpackMeshes } from './unpack.js'; import { randomScene } from './expert.js'; import { LabWorld, stock, armFile, duckFile } from './lab.js';
 export const TICK = PHYS_DT * CTRL_DECIM;
 const get = async (u, as = 'arrayBuffer') => { const r = await fetch(u); if (!r.ok) throw new Error(`${u} did not load (${r.status})`); return r[as](); };
 let mjP; const mujoco = () => (mjP ??= import('/vendor/mujoco/mujoco.js').then((m) => m.default({ locateFile: () => '/vendor/mujoco/mujoco.wasm' })));
 
-const packs = {}, meshes = (dir) => (packs[dir] ??= get(`/robots/${dir}/meshes.pack`).then(unpackMeshes).catch((e) => { delete packs[dir]; throw e; }));
-async function robot(dir, xmlName, scene, patch = (x) => x) {
-  const [mj, raw] = await Promise.all([mujoco(), get(`/robots/${dir}/${xmlName}`, 'text')]);
-  const packed = await meshes(dir), files = { [xmlName]: patch(raw) }; for (const f of meshFiles(raw)) files['assets/' + f] = packed[f];
-  return { mj, model: compile(mj, dir, files, scene) };
+const packs = {}, meshes = (dir) => (packs[dir] ??= get(`/robots/${dir}/touch.pack`).then(unpackMeshes).catch((e) => { delete packs[dir]; throw e; }));
+/** A robot's files, ready for MuJoCo. Its drawing loads at the same time. */
+async function parts(dir, name, patch) {
+  const [raw, packed] = await Promise.all([get(`/robots/${dir}/${name}`, 'text'), meshes(dir), import('./look.js').then((l) => l.loadLook(dir))]), out = { [name]: patch(light(raw)) }; for (const f of meshFiles(out[name])) out['assets/' + f] = packed[f]; return out;
 }
+async function robot(dir, name, scene, patch) { const [mj, files] = await Promise.all([mujoco(), parts(dir, name, patch)]); return { mj, model: compile(mj, dir, files, scene) }; }
 let ortP; const ort = () => (ortP ??= import('/vendor/ort/ort.wasm.min.mjs').then((o) => { o.env.wasm.wasmPaths = '/vendor/ort/'; o.env.wasm.numThreads = 1; return o; }));
 export async function policyFrom(bytes) {
   const o = await ort(), s = await o.InferenceSession.create(new Uint8Array(bytes)), n = s.inputNames[0];
@@ -21,15 +21,14 @@ export async function policyFrom(bytes) {
 }
 const cache = {}; const once = (k, f) => (cache[k] ??= f().catch((e) => { delete cache[k]; throw e; }));
 export const loadDuck = () => once('duck', async () => {
-  const [{ mj, model }, bytes] = await Promise.all([robot('microduck', 'robot_walk.xml', DUCK_SCENE, patchDuckXml), get('/policies/velstand.onnx')]);
-  return new DuckWorld(new DuckSim(mj, model), await policyFrom(bytes));
+  const { mj, model } = await robot('microduck', 'robot_walk.xml', DUCK_SCENE, patchDuckXml); let p; // walking needs a big download, so it waits until the duck has to walk
+  const walk = () => (p ??= get('/policies/velstand.onnx').then(policyFrom).catch((e) => { p = null; throw e; })), w = new DuckWorld(new DuckSim(mj, model), async (o) => (await walk())(o)); w.canWalk = walk; return w;
 });
 export const loadArm = () => once('arm', async () => { const { mj, model } = await robot('so101', 'so101_new_calib.xml', ARM_SCENE, patchArmXml); return new ArmWorld(new ArmSim(mj, model)); });
 
 /** The Lab: both robots and any objects in one world. */
 export const loadLab = () => once('lab', async () => {
-  const files = async (dir, name, patch) => { const [raw, packed] = await Promise.all([get(`/robots/${dir}/${name}`, 'text'), meshes(dir)]), out = { [name]: patch(raw) }; for (const f of meshFiles(raw)) out['assets/' + f] = packed[f]; return out; };
-  const [mj, arm, duck, bytes] = await Promise.all([mujoco(), files('so101', 'so101_new_calib.xml', armFile), files('microduck', 'robot_walk.xml', duckFile), get('/policies/velstand.onnx')]); stock(mj, arm, duck); let pick; const beak = async (o) => (await (pick ??= get('/policies/ground_pick.onnx').then(policyFrom).catch((e) => { pick = null; throw e; })))(o); return new LabWorld(mj, await policyFrom(bytes), beak);
+  const [mj, arm, duck, bytes] = await Promise.all([mujoco(), parts('so101', 'so101_new_calib.xml', armFile), parts('microduck', 'robot_walk.xml', duckFile), get('/policies/velstand.onnx')]); stock(mj, arm, duck); let pick; const beak = async (o) => (await (pick ??= get('/policies/ground_pick.onnx').then(policyFrom).catch((e) => { pick = null; throw e; })))(o); return new LabWorld(mj, await policyFrom(bytes), beak);
 });
 
 // Physics runs in fixed 20 ms ticks. The screen draws in between, blending the last two ticks.

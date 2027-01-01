@@ -20,7 +20,7 @@ export class Room {
     this.main.replaceChildren(h('div.room.no-chat', this.host, this.caption, h('div.foot', this.said, this.chips, this.bar))); const st = this.stage; st.show([]); st.setCover(0); st.mount(this.host); st.look({ from: [1.15, 0.62, 0.95], at: [0.16, 0.12, 0], time: 0, orbit: false });
     this.bar.inert = true; this.modeB.hidden = true; this.chips.inert = true; const want = [this.at, new URLSearchParams(location.search).get('step')].find((x) => STEPS.some((s) => s.id === x)); if (!want) { this.introText(); } const ld = h('div.loading', { role: 'status' }, h('i'), 'Unpacking the robot'); this.host.append(ld);
     const [arm, duck] = await Promise.all([loadArm(), loadDuck()]); if (this.dead) return; ld.remove();
-    this.arm = arm; arm.view ??= new RobotView(arm); this.view = arm.view; duck.view2 ??= new RobotView(duck); this.duckView = duck.view2; this.eyes = arm.eyes ??= new Eyes(st.renderer, this.view); this.duck = new Companion(this.duckView, this.sound);
+    this.warm = duck.canWalk; this.arm = arm; arm.view ??= new RobotView(arm); this.view = arm.view; duck.view2 ??= new RobotView(duck); this.duckView = duck.view2; this.eyes = arm.eyes ??= new Eyes(st.renderer, this.view); this.duck = new Companion(this.duckView, this.sound);
     this.view.place.position.set(0, 0, 0); this.view.place.rotation.z = 0; this.view.marker.visible = false; this.props(); arm.sim.driver = null; arm.pilot = null; arm.onTick = () => this.tick(); st.show([this.view, this.duckView]); this.pieces = new Pieces(this.host.parentElement, this);
     arm.reset({ pose: ARM_READY, cubes: [[0.27, 0.1, 0.2], [0.29, 0.02, 0], [0.2, 0.06, -0.2]] }); this.view.explode(0); this.bar.inert = false; this.chips.inert = false;
     this.view.bodies.forEach((_, b) => b && b < partOfBody.length && this.view.setAlive(b, 1, true));
@@ -53,7 +53,7 @@ export class Room {
   skipIntro() { if (!this.introOn) return; this.introOn = false; this.build = null; this.tracing = false; this.path3 = []; this.order?.remove(); this.host.parentElement.classList.remove('intro'); this.finished = false; this.view?.explode(0); this.takeOver(); this.seat(1.6); }
   /** From "look what it can do" to "now you": the demo stops and it is the learner's turn to move the arm. */
   begin() {
-    if (!this.arm || !this.step) { this.early = true; return; } this.skipIntro(); const s = this.arm.sim, id = this.S.lessons.wake ? this.resume() : 'wake';
+    if (!this.arm || !this.step) { this.early = true; return; } this.skipIntro(); this.warm?.().catch(() => {}); const s = this.arm.sim, id = this.S.lessons.wake ? this.resume() : 'wake';
     [[0.27, 0.1, 0.2], [0.29, 0.02, 0], [0.2, 0.06, -0.2]].forEach((c, i) => s.placeCube(i, c)); s.forward(); this.arm.sync(); this.go(id);
   }
   close() { this.player?.stop(); this.dead = true; this.view && (this.view.marker.visible = false); this.duckView && (this.duckView.world.sim.policyOn = true); this.takeOver(); this.pieces?.off(); this.unprops?.(); this.untouch?.(); clearInterval(this.iv); if (this.arm) { this.arm.onTick = null; this.arm.pilot = null; this.arm.sim.driver = null; this.pilot?.stop(); this.view.explode(0); this.view.bodies.forEach((_, b) => b && b < partOfBody.length && this.view.setAlive(b, 1, true)); } this.stage.onFrame = null; }

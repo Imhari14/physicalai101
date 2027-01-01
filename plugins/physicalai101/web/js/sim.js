@@ -11,6 +11,12 @@ export const OBJ = { body: 1, joint: 3, geom: 5, site: 6, actuator: 19, sensor: 
 
 export const meshFiles = (xml) => [...new Set([...xml.matchAll(/<mesh\b[^>]*\bfile="([^"]+)"/g)].map((m) => m[1]))];
 
+/** Leave out the parts of a robot file that are only for show. The page draws those itself (look.js), and MuJoCo starts far sooner without them. */
+export function light(xml) {
+  xml = xml.replace(/<geom\b[^>]*\bclass="visual"[^>]*\/>/g, ''); const used = new Set([...xml.matchAll(/<geom\b[^>]*\bmesh="([^"]+)"/g)].map((m) => m[1]));
+  return xml.replace(/<mesh\b[^>]*\bfile="([^"]+)"[^>]*\/>/g, (all, f) => (used.has(f.replace(/^.*\//, '').replace(/\.[^.]+$/, '')) ? all : ''));
+}
+
 /** Put a robot's MJCF and meshes into MuJoCo's in-memory filesystem and compile `scene` next to it. */
 export function compile(mj, dir, files, scene) {
   const mk = (p) => { try { mj.FS.mkdir(p); } catch { /* exists */ } };

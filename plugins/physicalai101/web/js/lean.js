@@ -1,16 +1,6 @@
 // Lighter meshes: the same look for much less work on small graphics chips.
 import * as THREE from 'three';
 
-/** Triangles that share a corner share its data, so the graphics chip works each corner out once. `ids` says which corner is which. */
-export function shareCorners(pos, nor, ids) {
-  const n = ids.length, map = new Map(), idx = new Uint32Array(n), P = new Float32Array(n * 3), N = new Float32Array(n * 3), q = (v) => Math.round(v * 60) + 60; let m = 0;
-  for (let i = 0; i < n; i++) {
-    const a = i * 3, k = ids[i] * 2097152 + q(nor[a]) * 16384 + q(nor[a + 1]) * 128 + q(nor[a + 2]); let j = map.get(k);
-    if (j === undefined) { j = m++; map.set(k, j); for (let e = 0; e < 3; e++) { P[j * 3 + e] = pos[a + e]; N[j * 3 + e] = nor[a + e]; } } idx[i] = j;
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P.slice(0, m * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(N.slice(0, m * 3), 3)); g.setIndex(new THREE.BufferAttribute(m < 65536 ? new Uint16Array(idx) : idx, 1)); return g;
-}
-
 /** A rough copy of a shape: corners closer together than `cell` become one. Good enough to cast a shadow. */
 export function roughCopy(geo, cell) {
   const p = geo.attributes.position, ix = geo.index, n = ix ? ix.count : p.count, map = new Map(), sum = [], of = new Uint32Array(p.count);

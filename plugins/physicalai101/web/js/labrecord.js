@@ -4,12 +4,12 @@ const MAX_S = 60, MAX_EPS = 200, cl = (x, a, b) => Math.min(b, Math.max(a, x)), 
 
 class Recording {
   constructor() { this.eps = []; this.saved = true; this.grip = null; addEventListener('beforeunload', (e) => { if (this.eps.length && !this.saved) e.preventDefault(); }); }
-  open(lab, cache) { this.L = lab; this.cache = cache; this.scene = null; this.job = null; this.task = ''; this.drive = false; }
+  open(lab) { this.L = lab; this.scene = null; this.job = null; this.task = ''; this.drive = false; }
   close() { this.tape = null; if (this.L) this.L.st.hold = false; if (this.L?.w) { this.L.w.tape = null; this.L.w.stopTrial = true; } this.padOff?.(); this.padOff = null; this.drive = false; this.playing = null; this.L = null; }
   /** The table was rebuilt, so a running recording and the last job no longer fit it. */
   rebuilt() { this.scene = null; this.job = null; if (this.tape) { this.tape = null; this.L.w.tape = null; toast('Recording stopped, because the things on the table changed.'); this.draw(); } }
   get cams() { return (this._cams ??= new Cameras()); }
-  view() { return (this.scene ??= makeScene(this.L.w, this.cache)); }
+  view() { return (this.scene ??= makeScene(this.L.w)); }
   sentence({ it, to }) { const t = it.label.toLowerCase(); return to === 'hold' ? `Pick up the ${t}` : Array.isArray(to) ? `Move the ${t}` : `Put the ${t} ${this.L.name(to)}`; }
   /** Called for every arm job, so it can be repeated later. */
   did(it, to, start) { this.job = { it, to, start, scene: this.view(), env: { ...this.L.w.env } }; if (!this.typed) this.task = this.sentence(this.job); if (this.L.tab === 'record') this.draw(); }
