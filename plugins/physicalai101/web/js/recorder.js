@@ -1,6 +1,6 @@
 // The two cameras of a recording, and the export. Pictures are drawn afterwards from the saved poses, so recording never slows the robots down.
 import { castLight } from './lean.js';
-import * as THREE from 'three'; import { RoomEnvironment } from '/vendor/three/RoomEnvironment.js'; import { RobotView } from './stage.js'; 
+import * as THREE from '../vendor/three/three.module.js'; import { RoomEnvironment } from '/vendor/three/RoomEnvironment.js'; import { RobotView } from './stage.js'; 
 import { Backdrop, loadPlace } from './places.js'; import { FPS, CAMS, WIDTH, HEIGHT, datasetFiles } from './dataset.js'; import { Muxer, ArrayBufferTarget } from '../vendor/record/mp4-muxer.mjs';
 const FLOOR = 0xe9ecf1, breathe = () => new Promise((r) => setTimeout(r));
 

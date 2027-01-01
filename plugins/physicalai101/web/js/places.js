@@ -1,5 +1,5 @@
 // Real places around the robots. A photographed room is the background and also the light, so the robots look like they are standing in it.
-import * as THREE from 'three'; import { HDRLoader } from '/vendor/three/HDRLoader.js';
+import * as THREE from '../vendor/three/three.module.js'; import { HDRLoader } from '/vendor/three/HDRLoader.js';
 const DL = 'https://dl.polyhaven.org/file/ph-assets/HDRIs/', ROOM_FLOOR = -0.74, CAM_H = 1.6, PLAIN = 0xe9edf1, cl = (x, a, b) => Math.min(b, Math.max(a, x));
 /** The table: x0, x1, y0, y1 in metres, in robot coordinates. */
 export const TABLE = [-0.42, 0.92, -0.68, 0.84], TABLE_H = -ROOM_FLOOR;

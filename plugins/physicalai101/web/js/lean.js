@@ -1,5 +1,5 @@
 // Lighter meshes: the same look for much less work on small graphics chips.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three/three.module.js';
 
 /** A rough copy of a shape: corners closer together than `cell` become one. Good enough to cast a shadow. */
 export function roughCopy(geo, cell) {

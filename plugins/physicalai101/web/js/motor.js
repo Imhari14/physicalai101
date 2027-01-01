@@ -1,5 +1,5 @@
 // The inside of a joint: a DC motor, gears, a weight, a sensor and a small controller. Drawn and simulated here, not a copy of one product.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three/three.module.js';
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), PAIR = 3, SPIN = 24, STALL = 0.15, STEP = 0.048;
 
 /** The numbers behind the picture. Kept apart from the drawing so it can be tested. */

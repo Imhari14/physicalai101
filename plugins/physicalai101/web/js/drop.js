@@ -1,5 +1,5 @@
 // Opens a robot file the learner drops in: a URDF or MuJoCo XML with its STL meshes. Files stay in the browser.
-import * as THREE from 'three'; import { STLLoader } from '/vendor/three/STLLoader.js'; import { parseURDF, parseMJCF, fkTree, jointsOf } from './kin.js';
+import * as THREE from '../vendor/three/three.module.js'; import { STLLoader } from '/vendor/three/STLLoader.js'; import { parseURDF, parseMJCF, fkTree, jointsOf } from './kin.js';
 export async function filesFrom(dt) {
   const out = [], walk = (e) => new Promise((ok) => { if (e.isFile) e.file((f) => { out.push(f); ok(); }, ok); else { const r = e.createReader(), next = () => r.readEntries(async (es) => { if (!es.length) return ok(); for (const x of es) await walk(x); next(); }, ok); next(); } });
   const es = [...dt.items].map((i) => i.webkitGetAsEntry?.()).filter(Boolean); if (es.length) for (const e of es) await walk(e); else out.push(...dt.files); return out;

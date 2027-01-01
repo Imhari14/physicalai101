@@ -1,6 +1,6 @@
 // The arm's two cameras: one looking at the table, one on the wrist. This is all the small model ever sees.
 // They render a plain copy of the scene, so the picture does not change with the page, the lights or the companion duck.
-import * as THREE from 'three'; import { GOAL_R } from './sim.js';
+import * as THREE from '../vendor/three/three.module.js'; import { GOAL_R } from './sim.js';
 export const SIZE = 96;
 export class Eyes {
   constructor(renderer, view) {

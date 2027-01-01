@@ -1,6 +1,6 @@
 // The way into the motor chapter: one black block slides out of the arm, grows, and turns see-through with the motor inside it.
 // The arm and the block are the makers' own shapes. Only the motor inside is our drawing.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three/three.module.js';
 const ease = (t, a, b) => { const u = Math.max(0, Math.min(1, (t - a) / (b - a))); return u * u * u * (u * (6 * u - 15) + 10); }, mix = (a, b, k) => a + (b - a) * k;
 const AT = { near: [0, 1.2], slide: [1.0, 1.75], fade: [1.55, 2.3], fly: [1.7, 3.0], glass: [2.9, 3.35], gone: [3.75, 4.3] }, GROW = 5.4;
 export const TAKEOUT = AT.gone[1];

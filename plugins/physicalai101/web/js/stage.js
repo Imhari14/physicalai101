@@ -1,5 +1,5 @@
 // One 3D stage shared by every page. It draws the makers' own robot parts where MuJoCo says they are.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three/three.module.js';
 import { OrbitControls } from '/vendor/three/OrbitControls.js';
 import { RoomEnvironment } from '/vendor/three/RoomEnvironment.js';
 import { castLight } from './lean.js'; import { lookOf } from './look.js';

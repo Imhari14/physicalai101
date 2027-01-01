@@ -1,6 +1,6 @@
 // The Lab: an open table. Pick objects, pick a brain, say what you want to try, and see whether it works.
 import { castLight } from './lean.js';
-import * as THREE from 'three'; import { h, icon, post, toast, resultView, slider } from './ui.js'; import { loadLab, policyFrom, wilson } from './runtime.js'; import { RobotView } from './stage.js';
+import * as THREE from '../vendor/three/three.module.js'; import { h, icon, post, toast, resultView, slider } from './ui.js'; import { loadLab, policyFrom, wilson } from './runtime.js'; import { RobotView } from './stage.js';
 import { importObject, unpack, SOURCE, okName, label as nameOf } from './objects.js'; import { REACH, MAX_ITEMS, AREA, START } from './lab.js'; import { SETS, GROUND_HOME, setFor } from './sets.js'; import { Driver } from './labdrive.js'; import { Tour } from './tour.js';
 import { toText, fromText } from './scene.js'; import { ask, agents } from './install.js'; import { rec } from './labrecord.js'; import { wristCam } from './recorder.js'; import { Flair } from './flair.js';
 import { Backdrop, TABLE, TABLES, places, loadPlace, thumbOf, addPhoto, own, okPlace } from './places.js';

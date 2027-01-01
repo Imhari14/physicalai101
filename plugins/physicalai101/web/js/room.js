@@ -1,5 +1,5 @@
 // The room: the robot fills the page, and the interface grows out of it.
-import * as THREE from 'three'; import { h, icon, post, toast } from './ui.js'; import { loadArm, loadDuck, wilson } from './runtime.js'; import { RobotView } from './stage.js'; import { Eyes } from './eyes.js';
+import * as THREE from '../vendor/three/three.module.js'; import { h, icon, post, toast } from './ui.js'; import { loadArm, loadDuck, wilson } from './runtime.js'; import { RobotView } from './stage.js'; import { Eyes } from './eyes.js';
 import { VLA, Pilot, meaning } from './vla.js'; import { Expert, randomScene } from './expert.js'; import { ArmSim, CUBE, COLORS, ARM_READY } from './sim.js'; import { Pieces, PARTS, TYPES, partOfBody } from './pieces.js'; import { STEPS, FAR_VIEW, NEAR_VIEW, TOUCH } from './journey.js'; import { Companion } from './companion.js'; import { MotorView } from './motor.js'; import { TakeOut } from './takeout.js'; import { Replay } from './replay.js';
 // Separated targets keep the two language and camera comparisons reproducible.
 const brainsTable = [[0.22, 0.02, 0.3], [0.27, 0.09, 0], [0.19, 0.1, 0]]; // a table all three brains can manage

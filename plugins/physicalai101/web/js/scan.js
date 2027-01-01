@@ -1,6 +1,6 @@
 // A 3D scan of a real room (a Gaussian splat). Spark, by World Labs, draws it once in all directions from the table, and that picture becomes the place.
 // Drawing millions of points again for every frame would be too much for many laptops.
-import * as THREE from 'three'; import { SparkRenderer, SplatMesh, SplatEdit, SplatEditSdf, SplatEditSdfType, SplatEditRgbaBlendMode } from '/vendor/spark/spark.mjs';
+import * as THREE from '../vendor/three/three.module.js'; import { SparkRenderer, SplatMesh, SplatEdit, SplatEditSdf, SplatEditSdfType, SplatEditRgbaBlendMode } from '/vendor/spark/spark.mjs';
 import { h, slider } from './ui.js'; import { addScan, own, TABLE, TABLE_H } from './places.js';
 const CENTRE = new THREE.Vector3((TABLE[0] + TABLE[1]) / 2, TABLE_H * -1 + 1.6, -(TABLE[2] + TABLE[3]) / 2);
 

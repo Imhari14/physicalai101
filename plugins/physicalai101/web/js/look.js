@@ -1,5 +1,5 @@
 // How each robot is drawn. The shapes were made lighter ahead of time (see tools/build-robots.mjs), so nothing has to be worked out on a visit.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three/three.module.js';
 const looks = {}, waiting = {};
 export const lookOf = (dir) => looks[dir];
 export const loadLook = (dir) => (waiting[dir] ??= open(dir).then((l) => (looks[dir] = l)).catch((e) => { delete waiting[dir]; throw e; }));

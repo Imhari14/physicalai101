@@ -1,5 +1,5 @@
 // Small effects that carry information: the path of the hand, and a burst where a job worked.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three/three.module.js';
 const N = 140, M = 34, m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(), still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export class Flair {
   constructor(scene) {
