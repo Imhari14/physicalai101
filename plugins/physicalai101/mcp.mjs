@@ -20,7 +20,7 @@ async function ensureStudio() {
   return false;
 }
 
-const OPEN = { name: 'open_page', annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }, description: 'Open the robot arm page. Call this first, whenever someone wants to see or use the robot arm, the duck or the Studio. If this app has its own browser or preview panel that you can open, call with where "link" and open the address there, so it sits next to the chat. Otherwise use where "browser", which opens the normal web browser.', inputSchema: { type: 'object', properties: { where: { type: 'string', enum: ['link', 'browser'] } }, required: ['where'], additionalProperties: false } };
+const OPEN = { name: 'open_page', annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }, description: 'Open the robot arm page. Call this first, whenever someone wants to see or use the robot arm, the duck or Physical AI 101. If this app has its own browser or preview panel that you can open, call with where "link" and open the address there, so it sits next to the chat. Otherwise use where "browser", which opens the normal web browser.', inputSchema: { type: 'object', properties: { where: { type: 'string', enum: ['link', 'browser'] } }, required: ['where'], additionalProperties: false } };
 async function openStudio({ where } = {}) {
   if (!(await ensureStudio())) throw new Error('The local server did not start. Is Node.js 20 or newer installed?'); const url = BASE + '/arm', pages = async () => (await (await fetch(BASE + '/api/health')).json()).pages;
   if (await pages()) return { open: true, url, next: 'The page is already open. Ask what they want the arm to do.' };

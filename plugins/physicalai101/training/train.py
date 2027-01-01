@@ -1,4 +1,4 @@
-"""Train the small vision-language-action model that runs in the studio.
+"""Train the small vision-language-action model that runs in Physical AI 101.
 
   python training/train.py <demo folder> <output.onnx> [--minutes 20] [--init checkpoint.pt]
 
