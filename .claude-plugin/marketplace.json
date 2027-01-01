@@ -1,0 +1,14 @@
+{
+  "name": "physicalai101",
+  "description": "Physical AI 101: a simulated robot arm your AI can move.",
+  "owner": {
+    "name": "Hari PV"
+  },
+  "plugins": [
+    {
+      "name": "physicalai101",
+      "source": "./plugins/physicalai101",
+      "description": "A robot arm your AI can move. Opens a simulated SO-101 arm in your browser, next to your chat. No robot, no key, no account."
+    }
+  ]
+}

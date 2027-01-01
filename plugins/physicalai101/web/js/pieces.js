@@ -1,0 +1,215 @@
+// The floating interface. A screen is a short list of pieces; each one ties itself to a real part of the robot and finds its own place.
+// The guided path and the AI tutor both build screens from exactly these pieces, so the tutor can make an interface that nobody drew beforehand.
+import { h, icon, slider } from './ui.js'; import { paint, SIZE } from './eyes.js'; import { pad } from './controls.js'; import { TOUCH } from './journey.js';
+const deg = 57.2958, SVG = 'http://www.w3.org/2000/svg';
+export const PARTS = {
+  shoulder_pan: { n: 0, name: 'Base', does: 'Turns the whole arm left and right.', more: 'Turn it a little and the hand moves a lot.' },
+  shoulder_lift: { n: 1, name: 'Shoulder', does: 'Leans the arm forward and back.', more: 'It works the hardest, because it holds up the rest of the arm.' },
+  elbow_flex: { n: 2, name: 'Elbow', does: 'Folds and stretches the arm.', more: 'The shoulder and elbow work together to reach near or far.' },
+  wrist_flex: { n: 3, name: 'Wrist', does: 'Tilts the hand up and down.', more: 'It keeps the fingers pointing at the table while the arm moves.' },
+  wrist_roll: { n: 4, name: 'Wrist turn', does: 'Spins the hand.', more: 'It turns the fingers to fit around an object.' },
+  gripper: { n: 5, name: 'Gripper', does: 'Opens and closes one finger against the other.', more: 'When the fingers touch something, they stop and keep squeezing. That’s how it holds things.' },
+};
+export const partOfBody = ['', '', 'shoulder_pan', 'shoulder_lift', 'elbow_flex', 'wrist_flex', 'wrist_roll', 'gripper'];
+
+/** Where the model looked, as a yellow glow over one camera picture. */
+function glow(ctx, looked, k) { const im = ctx.createImageData(12, 12); for (let i = 0; i < 144; i++) { const y = 11 - ((i / 12) | 0), v = looked[k * 144 + (11 - y) * 12 + (i % 12)], b = (y * 12 + (i % 12)) * 4; im.data[b] = 255; im.data[b + 1] = 200; im.data[b + 2] = 0; im.data[b + 3] = Math.min(255, v * v * 255); } ctx.putImageData(im, 0, 0); }
+const planBars = () => h('div.sparks.out', Array.from({ length: 96 }, () => h('i')));
+const drawPlan = (el, actions, range) => [...el.children].forEach((e, i) => { const j = (i / 16) | 0, [lo, hi] = range[j]; e.style.transform = `scaleY(${0.08 + 0.92 * Math.max(0, Math.min(1, (actions[(i % 16) * 6 + j] - lo) / (hi - lo)))})`; });
+const million = (n) => (n / 1e6).toFixed(1) + ' million';
+
+/** One idea at a time, with one clear button. Each part: { t, tag, text, pic, on, next }, and `act` with `ready` when the button has a job to do before moving on. Reaching the end finishes the step. */
+function guide(R, parts, finish = () => R.flag('opened')) {
+  const dots = parts.map(() => h('i')), title = h('h3'), tag = h('span.tag'), text = h('p'), pics = parts.map((x) => h('div.pic', x.pic)), next = h('button.btn.primary', { onclick: () => { const x = parts[at]; x.act && !x.ready() ? x.act() : open(at + 1); } }), back = h('button.btn', { onclick: () => open(at - 1) }, 'Back'); let at = -1, label = null;
+  const open = (i) => { if (!parts[i]) return; const first = at < 0; at = i; const x = parts[i]; dots.forEach((d, k) => (d.className = k < i ? 'was' : k === i ? 'cur' : '')); title.textContent = `${i + 1}. ${x.t}`; tag.textContent = x.tag; text.textContent = x.text; pics.forEach((p, k) => (p.hidden = k !== i)); back.hidden = !i; next.hidden = i === parts.length - 1; label = null; if (!first) R.sound.tick(); x.on?.(); if (i === parts.length - 1) finish(); el.dataset.at = i; R.pieces?.place(); };
+  const el = h('div.guide', h('div.prog', { 'aria-hidden': 'true' }, dots), title, tag, text, pics, h('div.acts', next, back)); open(0);
+  const frame = () => { const x = parts[at], busy = !!x.act && !x.ready(), t = busy ? x.actLabel : x.next || 'Next'; next.disabled = busy && !!x.busy?.(); if (t !== label) { label = t; next.replaceChildren(t, busy ? '' : icon('arrow')); R.pieces?.place(); } }; frame();
+  return { el, at: () => at, frame };
+}
+const cm = (v) => (v * 100).toFixed(1) + ' cm', rows = (...r) => h('dl.pairs', r.map(([a, b]) => h('div', h('dt', a), h('dd', b))));
+
+/** Drive the shoulder and elbow with the arrow keys. The keys on screen work too, for touch. */
+function armKeys(R, onmove) {
+  const now = [1, 2].map(() => h('b', '')), s = R.arm.sim, el = h('div.armkeys');
+  const P = pad({ ArrowUp: { icon: 'up', label: 'Elbow up', short: 'Up', hint: 'Up arrow', area: '1/2' }, ArrowLeft: { icon: 'left', label: 'Shoulder back', short: 'Back', hint: 'Left arrow', area: '2/1' }, ArrowDown: { icon: 'down', label: 'Elbow down', short: 'Down', hint: 'Down arrow', area: '2/2' }, ArrowRight: { icon: 'right', label: 'Shoulder forward', short: 'Forward', hint: 'Right arrow', area: '2/3' } },
+    { step(k, dt) { if (!el.offsetParent) return; const v = 0.6 * dt, a = (k.has('ArrowRight') - k.has('ArrowLeft')) * v, b = (k.has('ArrowDown') - k.has('ArrowUp')) * v; if (!a && !b) return; if (s.program || s.driver) R.takeOver(); s.setTarget(1, s.target[1] + a); s.setTarget(2, s.target[2] + b); R.handDown(); onmove?.(dt); } });
+  el.append(P.el, h('dl.pairs', ['Shoulder', 'Elbow'].map((t, i) => h('div', h('dt', h('kbd', i ? '↑' : '←'), h('kbd', i ? '↓' : '→'), t), h('dd', now[i])))));
+  return { el, off: P.off, frame: () => now.forEach((e, i) => (e.textContent = Math.round(s.joints[i + 1] * deg) + '°')) };
+}
+
+const KIND = {
+  keys(p, R) { // the arrow keys move the hand or the red cube, always the way the arrow points on the screen
+    const dir = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }, cube = p.what === 'cube', word = cube ? ['Away', 'Nearer'] : ['Up', 'Down'];
+    const K = pad({ ArrowUp: { icon: 'up', label: word[0], short: word[0], hint: 'Up arrow', area: '1/2' }, ArrowLeft: { icon: 'left', label: 'Left', short: 'Left', hint: 'Left arrow', area: '2/1' }, ArrowDown: { icon: 'down', label: word[1], short: word[1], hint: 'Down arrow', area: '2/2' }, ArrowRight: { icon: 'right', label: 'Right', short: 'Right', hint: 'Right arrow', area: '2/3' } },
+      { step(held, dt) { let x = 0, y = 0; for (const k of held) { x += dir[k][0]; y += dir[k][1]; } if (cube) R.nudgeCube(x, y, dt); else R.nudgeHand(x, y, dt); }, stop: () => R.nudgeEnd(cube) });
+    return { el: h('div', h('h3', cube ? 'Move the red cube' : 'Move the hand'), h('div.armkeys', K.el)), off: K.off };
+  },
+  part(p, R) {
+    const j = PARTS[p.part]; if (!j) throw new Error('Unknown part ' + p.part); const [lo, hi] = R.arm.sim.range[j.n];
+    const s = slider({ label: 'Angle', min: Math.ceil(lo * deg), max: Math.floor(hi * deg), value: Math.round(R.arm.sim.target[j.n] * deg), unit: '°', oninput: (v) => { R.takeOver(); R.arm.sim.setTarget(j.n, v / deg); R.moved(p.part); } });
+    return { el: h('div', h('h3', p.title || j.name), h('p', p.text || j.does), h('p.more', p.text ? null : j.more), s), at: () => R.joint(j.n), frame: () => { if (!s.active()) s.set(Math.round(R.arm.sim.joints[j.n] * deg)); } };
+  },
+  note(p, R) { return { el: h('div', p.title && h('h3', p.title), h('p', p.text)), at: anchor(p, R) }; },
+  camera(p, R) {
+    const k = p.camera === 'wrist' ? 1 : 0, cv = h('canvas', { width: SIZE, height: SIZE, 'aria-label': k ? 'What the wrist camera sees' : 'What the table camera sees' }), hv = h('canvas.heat', { width: 12, height: 12 }), c = cv.getContext('2d'), hc = hv.getContext('2d'); let n = 0;
+    return { wide: true, el: h('div.cam', h('div.cam-pic', cv, hv), h('p', p.text || (k ? 'Wrist camera. It rides on the hand.' : 'Table camera. It sees the whole scene.'))), at: () => R.camera(k), frame: () => {
+      if (n++ % 6 === 0) { const P = R.pilot; if (!P?.on || !P.last) R.eyes.look(); paint(c, R.eyes.px, k); if (R.covered === k) { c.fillStyle = '#282828'; c.fillRect(0, 0, SIZE, SIZE); }
+        const L = P?.on && P.last?.looked; hv.classList.toggle('on', !!L); if (L) glow(hc, L, k); } } };
+  },
+  numbers(p, R) {
+    const os = Object.values(PARTS).map((j) => h('b', '0°')), el = h('div', h('h3', p.title || 'Six numbers'), h('p', p.text || 'This is everything the arm knows about its own body.'), h('div.nums', Object.values(PARTS).map((j, i) => h('div', h('span', j.name), os[i]))));
+    return { el, at: () => R.joint(1), frame: () => R.arm.sim.joints.forEach((v, i) => (os[i].textContent = Math.round(v * deg) + '°')) };
+  },
+  flow(p, R) { // the policy, drawn as what goes in and what comes out, with live values
+    const cv = h('canvas', { width: SIZE, height: SIZE }), c = cv.getContext('2d'), w = h('div.flow-words'), nin = h('div.sparks', Array.from({ length: 6 }, () => h('i'))), out = planBars(), ms = h('small'); let last, n = 0;
+    const el = h('div.flow', h('div.flow-in', h('div', cv, h('small', 'Pictures')), h('div', w, h('small', 'Words')), h('div', nin, h('small', 'Joint angles'))), h('div.flow-net', h('b', 'Our tiny VLA'), h('small', p.text || `We made it for this app. It has ${million(R.brainInfo?.parameters || 3278726)} numbers inside and runs in your browser.`), h('ol.layers', h('li', 'Two vision networks'), h('li', '4-layer transformer'), h('li', 'Action head'))), h('div.flow-out', out, h('small', 'How it will move for the next 1.6 seconds'), ms));
+    return { wide: true, el, frame: () => { const P = R.pilot; if (n++ % 6 === 0 && !P?.on) { R.eyes.look(); paint(c, R.eyes.px, 0); } [...nin.children].forEach((e, i) => { const [lo, hi] = R.arm.sim.range[i]; e.style.height = 10 + 90 * (R.arm.sim.joints[i] - lo) / (hi - lo) + '%'; }); const t = R.saying || 'pick up the red cube'; if (w.dataset.t !== t) { w.dataset.t = t; w.replaceChildren(...t.split(' ').slice(0, 9).map((x) => h('span', x))); }
+      if (P?.last && P.last !== last) { last = P.last; paint(c, P.last.px, 0); el.classList.remove('fire'); void el.offsetWidth; el.classList.add('fire'); ms.textContent = `Worked out in ${Math.round(last.ms)} ms on this computer`; drawPlan(out, last.actions, R.arm.sim.range); } } };
+  },
+  inside(p, R) { // the same model, opened up one part at a time, filled with its latest real prediction
+    const cams = [0, 1].map(() => { const a = h('canvas', { width: SIZE, height: SIZE }), b = h('canvas.heat.on', { width: 12, height: 12 }); return { a: a.getContext('2d'), b: b.getContext('2d'), el: h('div.cam-pic', a, b) }; }), chips = h('div.flow-words'), list = h('dl.pairs'), out = planBars(); let last;
+    const g = guide(R, [
+      { t: 'It sees', tag: 'Two vision networks', text: 'It looks at the picture from each camera. If you say “red”, it pays more attention to red things. The yellow glow shows where it looked.', pic: h('div.two', cams.map((x) => x.el)), next: 'Then it reads' },
+      { t: 'It reads', tag: 'Word vectors', text: `It knows ${(R.brainInfo?.words.length || 41) - 2} words. A computer can’t use words directly, so each word is turned into a list of 192 numbers.`, pic: chips, next: 'Then it combines' },
+      { t: 'It combines', tag: '4-layer transformer', text: 'It puts the pictures, your words and the arm’s joint angles together. Now it can match your words to what it sees and to where the arm is.', pic: list, next: 'Then it moves' },
+      { t: 'It moves', tag: 'Action head', text: 'It decides how to move all six joints for the next 1.6 seconds. The arm starts moving, and a moment later the model looks again and updates the plan.', pic: out },
+    ]);
+    return { wide: true, el: g.el, frame: () => { g.frame(); const P = R.pilot; if (!P?.last || P.last === last) return; last = P.last; cams.forEach((x, k) => { paint(x.a, last.px, k); glow(x.b, last.looked, k); }); const w = P.said?.words || []; chips.replaceChildren(...w.map((x) => h('span' + (x.known ? '' : '.odd'), x.t))); list.replaceChildren(...[['Small squares of the pictures', 288], ['Words', w.length], ['Joint angles', 6]].map(([a, b]) => h('div', h('dt', a), h('dd', h('b', b))))); drawPlan(out, last.actions, R.arm.sim.range); } };
+  },
+  clip(p, R) { // real recordings of a real arm: both cameras, the joint angles and the sentence, in step
+    const v = h('video', { muted: true, loop: true, playsInline: true, 'aria-label': 'Recording of a real SO-101 arm putting a brick in a box, from a top camera and a side camera' }), cv = h('canvas', { width: 680, height: 120, 'aria-hidden': 'true' }), c = cv.getContext('2d'), name = h('span', 'Demonstration'), task = h('b'), hues = ['#16181d', '#e5484d', '#f0a800', '#2f9e63', '#2f6fed', '#8b5cf6']; let d, url, dead = false; v.muted = true;
+    const play = h('button.clip-pic', { 'aria-label': 'Play or pause the recording', onclick: () => (v.paused ? v.play() : v.pause()) }, v, h('i', 'Top camera'), h('i', 'Side camera')), el = h('div.clip', h('h3', h('span.rec'), name), play, cv, h('small', 'Six joint angles'), h('p', 'Task: ', task), h('p.more', h('a', { href: 'https://huggingface.co/datasets/lerobot/svla_so101_pickplace', target: '_blank', rel: 'noopener' }, 'Real recordings by the LeRobot team')));
+    Promise.all([fetch('/media/so101-demonstrations.json').then((r) => r.json()), fetch('/media/so101-demonstrations.mp4').then((r) => { if (!r.ok) throw new Error('missing'); return r.blob(); })]).then(([a, b]) => { if (dead) return; d = a; task.textContent = `“${d.task}”`; for (const k of d.clips) k.span = [0, 1, 2, 3, 4, 5].map((j) => { const q = k.joints.map((r) => r[j]); return [Math.min(...q), Math.max(...q)]; }); v.src = url = URL.createObjectURL(b); if (!matchMedia('(prefers-reduced-motion:reduce)').matches) v.play().catch(() => {}); }).catch(() => { name.textContent = 'The recording could not load.'; });
+    return { wide: true, el, off: () => { dead = true; v.pause(); if (url) URL.revokeObjectURL(url); }, frame: () => {
+      if (!d) return; const k = d.clips.find((x) => v.currentTime < x.end) || d.clips.at(-1), n = k.joints.length, at = Math.min(n - 1, Math.max(0, (v.currentTime - k.start) * d.hz)); name.textContent = `Demonstration ${k.episode} of ${d.total}`; el.classList.toggle('on', !v.paused); c.clearRect(0, 0, 680, 120); c.lineWidth = 3; c.lineJoin = 'round';
+      hues.forEach((hue, j) => { const [lo, hi] = k.span[j], y = (r) => 112 - (104 * (r[j] - lo)) / (hi - lo || 1); for (const [to, alpha] of [[n - 1, 0.14], [at, 1]]) { c.globalAlpha = alpha; c.strokeStyle = hue; c.beginPath(); for (let i = 0; i <= to; i++) c.lineTo((680 * i) / (n - 1), y(k.joints[i])); c.stroke(); } }); c.globalAlpha = 1; c.fillStyle = '#16181d'; c.fillRect((680 * at) / (n - 1) - 1, 0, 2, 120); } };
+  },
+  motor(p, R) { // the battery: connect it, then turn it round
+    let t0 = 0; const M = () => R.motor, go = h('button.btn.primary', { onclick: () => { M().plugged ? M().flip() : M().plug(); R.sound.tick(); } }, 'Connect the battery'), flow = h('b', 'none'), rod = h('b', 'still'), s = slider({ label: 'How much electricity', min: 20, max: 100, step: 5, value: 70, unit: '%', oninput: (v) => (M().amount = v / 100) });
+    return { el: h('div', h('h3', 'The battery'), h('dl.pairs', h('div', h('dt', 'Electricity'), h('dd', flow)), h('div', h('dt', 'Rod'), h('dd', rod))), h('div.acts', go), s), at: anchor(p, R), frame: () => { const m = M(), v = m.sim.volts; go.textContent = m.plugged ? 'Turn the battery round' : 'Connect the battery'; go.disabled = m.plugged && !v; flow.textContent = v < 0 ? 'forward' : v > 0 ? 'backward' : 'none'; rod.textContent = v < 0 ? 'clockwise ↻' : v > 0 ? 'anticlockwise ↺' : 'still'; if (v) { t0 ||= performance.now(); if (performance.now() - t0 > 1400) R.flag(v < 0 ? 'forward' : 'backward'); } else t0 = 0; } };
+  },
+  gears(p, R) {
+    const m = () => R.motor.sim, opts = [[0, 'No gears'], [1, 'One pair'], [3, 'Three pairs']], st = h('p', { role: 'status' }, 'The motor turns the lever directly. One turn makes one turn.');
+    const bs = opts.map(([n, t]) => h('button', { 'aria-pressed': String(n === 0), onclick: () => { m().volts = 0; m().setPairs(n); bs.forEach((b, i) => b.setAttribute('aria-pressed', String(opts[i][0] === n))); st.textContent = n ? `${3 ** n} turns of the motor make one turn of the lever. That’s slower, but about ${3 ** n} times stronger.` : 'The motor turns the lever directly. One turn makes one turn.'; R.pieces.drop('gearnote'); if (n) R.pieces.show([{ type: 'note', key: 'gearnote', motor: 'gears', side: 'l', title: 'Gears', text: 'A small wheel turns a bigger one. The bigger one turns slower and pushes harder.' }], { keep: true }); R.sound.tick(); } }, t));
+    const go = h('button.btn.primary', { onclick: () => { m().volts = m().volts ? 0 : 1; if (m().volts) tried = performance.now(); } }, 'Power on'); let tried = 0;
+    return { el: h('div', h('h3', 'Lift the weight'), h('div.seg', { role: 'group', 'aria-label': 'Gears' }, bs), st, h('div.acts', go)), at: anchor(p, R), frame: () => { const s = m(); go.textContent = s.volts ? 'Power off' : 'Power on'; if (s.lifted) { R.flag('lifted'); } else if (s.volts && performance.now() - tried > 1500) R.flag('gearHint', s.pairs === 0 ? 'It’s stuck. The motor isn’t strong enough. Add gears.' : s.pairs === 1 ? 'That’s stronger, but still not enough. Add more gears.' : ''); else if (!s.volts) R.flag('gearHint', ''); } };
+  },
+  servo(p, R) { // first guess, then add a sensor and let a small controller do the work
+    const m = () => R.motor.sim, tries = h('ol.tries'), run = h('button.btn.primary', { onclick: () => { const g = [0.72, 1.24, 0.86, 1.13][n++ % 4]; m().runFor(1.75, g); busy = true; run.disabled = true; R.flag('servoHint', ''); } }, 'Run for 1.75 seconds'), add = h('button.btn', { hidden: true, onclick: () => { m().angle = 0; m().useSensor(true); R.flag('sensed'); R.flag('servoHint', ''); blind.hidden = true; loop.hidden = false; R.sound.wake(2); R.pieces.show([{ type: 'note', key: 'sensor', motor: 'sensor', side: 'l', title: 'Angle sensor', text: 'Reads where the joint is.' }, { type: 'note', key: 'board', motor: 'board', side: 'l', title: 'Controller', text: 'Compares that with the goal, then drives the motor.' }], { keep: true }); R.pieces.place(); } }, 'Add a sensor and a controller'); let n = 0, busy = false, ways = 0, calm = 0;
+    const is = h('b', '0°'), left = h('b', ''), what = h('b', ''), push = h('button.btn.primary', { onclick: () => { m().push(ways++ % 2 ? -1 : 1); R.flag('shoved'); calm = performance.now(); R.sound.thud(); } }, 'Push the lever'), row = (a, b) => h('div', h('dt', a), h('dd', b));
+    const blind = h('div', h('p', 'You only have a timer.'), tries, h('div.acts', run, add)), loop = h('div', { hidden: true }, h('dl.pairs', row('Goal', h('b', '90°')), row('Sensor says', is), row('Still to go', left), row('So the motor gets', what)), h('div.acts', push));
+    return { el: h('div', h('h3', 'Stop at 90°'), blind, loop), at: anchor(p, R), frame: () => { const q = m(), a = Math.round(q.angle * deg), d = 90 - a; if (busy && q.burst <= 0) { busy = false; run.disabled = false; tries.append(h('li', h('span', `Try ${n}`), h('b', a + '°'), h('small', a < 90 ? 'too short' : 'too far'))); while (tries.children.length > 3) tries.firstChild.remove(); R.sound.oops(); if (n >= 2) { add.hidden = false; add.classList.add('primary'); run.classList.remove('primary'); R.flag('servoHint', 'You ran it for the same time, but it stopped in a different place. The motor can’t tell where it is.'); } R.pieces.place(); }
+      if (!q.sensor) return; is.textContent = a + '°'; left.textContent = (d > 0 ? '+' : '') + d + '°'; what.textContent = Math.abs(d) < 2 ? 'nothing. Stop.' : d > 0 ? 'forward' : 'backward'; push.disabled = Math.abs(d) >= 3; if (Math.abs(d) < 2) { if (R.flags.shoved && performance.now() - calm > 1200) R.flag('returned'); else if (!R.flags.shoved) R.flag('servoHint', 'It stopped by itself. Now push it past the mark.'); } else if (R.flags.shoved) R.flag('servoHint', d < 0 ? 'Too far, so the motor runs backward.' : 'Too low, so the motor runs forward.'); } };
+  },
+  block(p, R) { // four parts, one box
+    const M = () => R.motor, go = h('button.btn.primary', { onclick: () => { M().packTo = 1; go.disabled = true; R.pieces.drop('p1'); R.pieces.drop('p2'); R.pieces.drop('p3'); R.pieces.drop('p4'); R.sound.tick(); } }, 'Put them in one box'), s = slider({ label: 'Go to', min: 0, max: 130, step: 5, value: 0, unit: '°', oninput: (v) => { M().sim.goal = v / deg; } }), is = h('b', '0°'), ask = h('div', { hidden: true }, h('p', 'Ask it for an angle.'), s, h('p.now', 'It’s at ', is)); let done = false;
+    const head = h('h3', 'Four parts'), acts = h('div.acts', go); return { el: h('div', head, acts, ask), at: anchor(p, R), frame: () => { const m = M(); if (m.pack >= 1 && !done) { done = true; head.textContent = 'One actuator'; acts.hidden = true; ask.hidden = false; R.sound.thud(); R.flag('packed'); R.pieces.place(); } const a = Math.round(m.sim.angle * deg); is.textContent = a + '°'; if (done && m.sim.goal > 0.6 && Math.abs(m.sim.left) < 0.05) R.flag('asked'); } };
+  },
+  byhand(p, R) { // two angles, one place: harder than it looks
+    const far = h('b', ''), show = h('button.btn', { hidden: true, onclick: () => R.showReach() }, 'Show me'), K = armKeys(R, (dt) => (moved += dt)), t0 = performance.now(); let moved = 0;
+    return { el: h('div', h('h3', TOUCH ? 'Hold the buttons' : 'Hold the arrow keys'), K.el, h('p.now', 'Distance to go ', far), h('div.acts', show)), at: () => R.joint(2), off: K.off, frame: () => { K.frame(); const s = R.arm.sim, a = s.site().p, b = R.lightAt; if (!b) return; const d = Math.hypot(a[0] - b[0], a[2] - b[2]) * 100; far.textContent = d.toFixed(1) + ' cm'; if (R.finished) { if (!show.hidden) { show.hidden = true; R.pieces.place(); } } else if (show.hidden && (moved > 5 || performance.now() - t0 > 20000)) { show.hidden = false; R.pieces.place(); } if ((moved || R.flags.shown) && d < 1.8 && s.joints.every((q, i) => Math.abs(q - s.target[i]) < 0.06)) R.flag('there'); } };
+  },
+  reach(p, R) { // the place goes in, the angles come out
+    const place = h('b', ''), out = ['Base', 'Shoulder', 'Elbow', 'Wrist'].map((t) => [t, h('b', '')]);
+    return { el: h('div', h('h3', 'You choose the place'), h('p.now', place), h('div.then', icon('arrow')), h('h3', 'The computer finds the angles'), h('dl.pairs', out.map(([t, b]) => h('div', h('dt', t), h('dd', b))))), at: () => R.ballAt, frame: () => { const b = R.ballAt, s = R.arm.sim; if (!b) return; const y = Math.round(b[1] * 100); place.textContent = `${Math.round(b[0] * 100)} cm forward, ${Math.abs(y)} cm ${y < 0 ? 'right' : 'left'}`; out.forEach(([, e], i) => (e.textContent = Math.round(s.target[i] * deg) + '°')); } };
+  },
+  solver(p, R) { // inverse kinematics, opened up: the same solver the arm uses, one guess at a time
+    const s = R.arm.sim, L = s.skeleton(s.joints), len = (i) => cm(Math.hypot(...L[i].map((v, k) => v - L[i + 1][k]))), out = h('b', ''), miss = h('b', ''), n = h('b', '0'), far = h('b', '');
+    const K = armKeys(R);
+    const again = h('button.btn', { onclick: () => R.startGuess() }, 'Start over');
+    const g = guide(R, [
+      { t: 'The lengths never change', tag: 'Links', text: 'The arm is three stiff links, drawn in blue. Only the angles between them can change.', pic: rows(['Upper arm', len(0)], ['Forearm', len(1)], ['Wrist to fingertips', len(2)]), on: () => R.showBones(), next: 'So where is the hand?' },
+      { t: 'Angles give you the place', tag: 'Forward kinematics', text: `This way is easy. Hold the ${TOUCH ? 'buttons' : 'arrow keys'} and see` + ' where the hand ends up.', pic: h('div', K.el, rows(['Hand', out])), on: () => R.showBones(), next: 'Now go backwards' },
+      { t: 'Place back to angles', tag: 'Inverse kinematics', text: 'This way is hard, so IK guesses. The red arm is its guess. Keep guessing until it reaches the blue light.', pic: h('div', rows(['Guess', n], ['Still off by', miss]), h('div.acts', again)), on: () => R.startGuess(), act: () => R.nextGuess(), actLabel: 'Guess again', busy: () => R.guess && R.guess.i >= R.guess.list.length - 1, ready: () => R.flags.solved, next: 'What if it can’t?' },
+      { t: 'Sometimes there’s no answer', tag: 'Out of reach', text: 'Ask for a place 60 cm away and no angles work. This is the closest it found, so the arm doesn’t go.', pic: rows(['Short by', far]), on: () => { far.textContent = cm(R.tooFar()); } },
+    ]);
+    return { wide: true, el: g.el, off: K.off, frame: () => { g.frame(); const p2 = s.site().p; out.textContent = `${Math.round(p2[0] * 100)} cm forward, ${Math.max(0, Math.round(p2[2] * 100))} cm up`; K.frame(); const q = R.guess; if (q) { n.textContent = q.i + 1; miss.textContent = cm(q.list[q.i].miss); } } };
+  },
+  classic(p, R) { // the learner builds a classical program in four presses, and each press adds something to the scene
+    const s = R.arm.sim, spots = ['Above the cube', 'At the cube', 'Above the circle', 'In the circle'].map((t) => h('li', t)), names = ['Base', 'Shoulder', 'Elbow', 'Wrist'], which = h('b', ''), ang = names.map(() => h('b', '')), goal = names.map(() => h('b', '')), says = names.map(() => h('b', '')), run = h('button.btn', { onclick: () => R.runPlan() }, 'Run it again'); let t0 = 0;
+    const g = guide(R, [
+      { t: 'Choose the places', tag: 'Waypoints', text: 'A person marks where the hand should go. Find the four numbers on the table.', pic: h('ol.recipe', spots), on: () => R.planStage(0), next: 'Find the angles' },
+      { t: 'Turn places into angles', tag: 'Inverse kinematics', text: 'IK works out how the arm must bend to reach each number. No motor has moved yet.', pic: h('dl.pairs', h('div', h('dt', 'Place'), h('dd', which)), names.map((x, i) => h('div', h('dt', x), h('dd', ang[i])))), on: () => { R.planStage(1); t0 = performance.now(); }, next: 'Join them up' },
+      { t: 'Join them into a path', tag: 'Trajectory', text: 'Each dot is where the hand should be at one moment. Close dots mean slow, so the arm starts and stops gently.', on: () => R.planStage(2), next: 'Run it' },
+      { t: 'The motors follow', tag: 'Control loop', text: 'Each motor chases its goal and checks its own sensor. It’s the loop you built earlier.', pic: h('div', h('div.angles', h('span'), h('span', 'Goal'), h('span', 'Sensor'), names.map((x, i) => [h('b', x), goal[i], says[i]])), h('div.acts', run)), on: () => R.runPlan() },
+    ], () => {});
+    return { wide: true, el: g.el, frame: () => { g.frame(); const at = g.at(); if (at === 1) { const k = ((performance.now() - t0) / 1500 | 0) % 4; if (which.textContent !== `${k + 1} of 4`) { which.textContent = `${k + 1} of 4`; R.pointAt(k); ang.forEach((e, i) => (e.textContent = Math.round(R.plan.q[k][i] * deg) + '°')); } } else which.textContent = ''; if (at === 3) { goal.forEach((e, i) => (e.textContent = Math.round(s.target[i] * deg) + '°')); says.forEach((e, i) => (e.textContent = Math.round(s.joints[i] * deg) + '°')); run.disabled = !!s.program; } } };
+  },
+  recipe(p, R) {
+    const steps = ['Go above 25 cm forward, 12 cm left', 'Lower the hand', 'Close the fingers', 'Lift'], li = steps.map((t) => h('li', t)), run = h('button.btn.primary', { onclick: () => R.runRecipe() }, 'Run it'), mv = h('button.btn', { onclick: () => R.moveRed() }, 'Move the red cube');
+    return { el: h('div', h('h3', 'Pick up the red cube'), h('ol.recipe', li), h('div.acts', run, mv)), at: () => R.cube('red'), frame: () => { const k = R.arm.sim.program?.i ?? -1; li.forEach((e, i) => e.classList.toggle('on', i === k)); run.disabled = k >= 0; mv.disabled = k >= 0; } };
+  },
+  brain(p, R) { // the short agent card: steps while it works, then only the result, so it never outgrows its place
+    const text = h('p', p.text), log = h('ol.agent-log', { 'aria-live': 'polite' }); R.agentClear = () => { log.replaceChildren(); text.hidden = true; };
+    R.agentLog = (t, kind = '') => { if (kind === 'you') return; if (kind === 'end' || kind === 'bad') log.replaceChildren(); log.lastElementChild?.classList.remove('live'); log.append(h('li' + (kind ? '.' + kind : '.live'), t)); while (log.children.length > 4) log.firstChild.remove(); };
+    return { el: h('div', h('h3', p.title), text, log, h('div.acts', p.actions.map((a) => R.button(a, true)))) };
+  },
+  agent(p, R) { // what an AI is doing with the arm, as it happens
+    const local = R.S.local, log = h('ol.agent-log', { 'aria-live': 'polite' }), empty = h('p', local ? 'In your chat, say: “Stack all three cubes in the circle.” Or watch a real run first.' : 'Watch a real run. The commands were recorded, and the arm carries them out again here.'); R.agentLog = (t, kind = '') => { empty.hidden = true; log.lastElementChild?.classList.remove('live'); log.append(h('li' + (kind ? '.' + kind : '.live'), t)); while (log.children.length > 7) log.firstChild.remove(); }; R.agentClear = () => log.replaceChildren();
+    return { wide: true, el: h('div', h('h3', 'An AI in charge'), empty, log, h('div.goals', h('button.btn.primary', { onclick: () => R.recorded().catch((e) => R.note(e.message)) }, 'Watch a real run'), !local && h('a.opt', { href: '#/ai' }, 'Do it with your own AI'))) };
+  },
+  choice(p, R) {
+    const fb = h('p.fb', { role: 'status' }), bs = p.options.map((o, i) => h('button.opt', { onclick: () => { const ok = i === p.answer; bs.forEach((b) => b.classList.remove('ok', 'no')); bs[i].classList.add(ok ? 'ok' : 'no'); fb.textContent = o.why || (ok ? 'Yes.' : 'Not quite. Try another.'); R.answered(ok, p); } }, o.label || o));
+    return { el: h('div', h('h3', p.question), h('div.opts', bs), fb), at: anchor(p, R) };
+  },
+  bars(p) { const top = p.max || Math.max(...p.bars.map((b) => b.value), 1); return { el: h('div', h('h3', p.title), h('div.bars', p.bars.map((b) => h('div', h('span', b.label), h('i', h('u', { style: `width:${Math.max(1.5, (100 * b.value) / top)}%` })), h('b', b.value + (p.unit || ''))))), p.text && h('p', p.text)) }; },
+  buttons(p, R) { return { bare: !p.title && !p.text, el: h('div', p.title && h('h3', p.title), p.text && h('p', p.text), h('div.acts', p.actions.map((a, i) => R.button(a, i === 0)))), at: p.part || p.cube ? anchor(p, R) : null }; },
+  apart(p, R) { const s = slider({ label: 'Pull apart', min: 0, max: 100, value: 0, unit: '%', oninput: (v) => { R.pull(v / 100); if (v > 60) R.flag('apart'); } }); return { el: h('div', h('h3', p.title || 'Look inside'), h('p', p.text || 'Each black block is a motor. All six are nearly the same.'), s), off: () => R.pull(0) }; },
+  score(p, R) {
+    const count = p.tries || 10, out = h('div.dots10');
+    const t = h('p', { role: 'status' }, p.text || (p.predict ? 'Make a guess before you run the test.' : 'One try can be luck. Ten tries say more.'));
+    const prediction = p.predict && slider({ label: 'Your guess', min: 0, max: count, value: Math.round(count / 2), unit: ' / ' + count, oninput() {} });
+    const b = h('button.btn.primary', { onclick: async () => {
+      const guess = prediction && prediction.get();
+      b.disabled = true;
+      if (prediction) prediction.inert = true;
+      out.replaceChildren(); t.textContent = 'Running new trials…';
+      try {
+        const r = await R.testModel({ tries: count }, (ok, i) => {
+          out.append(h('i' + (ok ? '.ok' : '')));
+          t.textContent = `${i + 1} of ${count} trials complete`;
+        });
+        const comparison = prediction ? (guess === r.successes ? 'You got it exactly. ' : `You predicted ${guess}. `) : '';
+        t.textContent = `${comparison}${r.successes} of ${r.trials} worked. The estimated range is ${r.likely_range_pct[0]}% to ${r.likely_range_pct[1]}%.`;
+      } catch (e) { t.textContent = e.message; }
+      b.disabled = false;
+      if (prediction) prediction.inert = false;
+      b.textContent = 'Test again';
+    } }, `Test it ${count} times`);
+    return { el: h('div', h('h3', p.title || 'How good is it?'), prediction, t, out, b) };
+  },
+  links(p) { return { el: h('div', h('h3', p.title), h('div.links', p.links.map((l) => h('a', { href: l.url, ...(l.url[0] !== '#' && { target: '_blank', rel: 'noopener' }) }, h('span', h('b', l.title), h('small', l.text)), icon(l.url[0] === '#' ? 'arrow' : 'out'))))) }; },
+};
+const anchor = (p, R) => (p.motor ? () => R.motor?.at(p.motor) : p.duck ? () => R.duckPart(p.duck) : p.part && PARTS[p.part] ? () => R.joint(PARTS[p.part].n) : p.cube ? () => R.cube(p.cube) : null);
+export const TYPES = Object.keys(KIND);
+
+export class Pieces {
+  constructor(host, R) { this.host = host; this.R = R; this.live = []; this.svg = document.createElementNS(SVG, 'svg'); this.svg.setAttribute('class', 'threads'); this.svg.setAttribute('aria-hidden', 'true'); this.box = h('div.pieces'); host.append(this.svg, this.box); this.ro = new ResizeObserver(() => this.place()); this.ro.observe(host); }
+  /** Swap the screen. Pieces with the same key stay where they are, so the screen changes rather than reloads. */
+  show(specs, { keep = false } = {}) {
+    const old = new Map(this.live.map((p) => [p.key, p])), next = keep ? [...this.live] : []; let fresh = 0;
+    for (const s of specs) {
+      const key = s.key || s.type + (s.part || s.camera || s.title || s.question || ''); if (next.some((p) => p.key === key)) continue; if (old.has(key)) { next.push(old.get(key)); continue; }
+      const k = KIND[s.type]; if (!k) throw new Error(`Unknown piece "${s.type}". Use: ${TYPES.join(', ')}.`); const p = k(s, this.R); p.key = key; p.spec = s; p.card = h('section.piece' + (p.wide ? '.wide' : '') + (p.bare ? '.bare' : '') + (s.type === 'note' ? '.info' : ''), { style: `--d:${fresh * 90}ms` }, p.el); if (s.closable) p.card.append(h('button.x', { 'aria-label': 'Close', onclick: () => this.drop(key) }, icon('close')));
+      this.box.append(p.card); this.ro.observe(p.card); if (p.at) { p.line = document.createElementNS(SVG, 'path'); p.dot = document.createElementNS(SVG, 'circle'); p.dot.setAttribute('r', 4.5); this.svg.append(p.line, p.dot); } this.R.sound.pop(fresh++); next.push(p);
+    }
+    for (const p of this.live) if (!next.includes(p)) this.leave(p); this.live = next; this.place();
+  }
+  leave(p) { p.off?.(); p.line?.remove(); p.dot?.remove(); this.ro.unobserve(p.card); p.card.inert = true; p.card.classList.add('gone'); setTimeout(() => p.card.remove(), 260); }
+  drop(key) { const p = this.live.find((x) => x.key === key); if (p) { this.leave(p); this.live = this.live.filter((x) => x !== p); this.place(); } }
+  /** Each piece goes to the side its part is on, near its height, without overlapping its neighbours. */
+  place() {
+    const W = this.host.clientWidth, H = this.host.clientHeight; if (!W || W <= 900) { for (const p of this.live) p.card.style.transform = ''; return; }
+    const cap = this.R.caption?.getBoundingClientRect(), hr = this.host.getBoundingClientRect(), top = 84, bot = H - 118, side = { l: [], r: [] };
+    for (const p of this.live) { p.w = p.card.offsetWidth; p.h = p.card.offsetHeight; const a = p.at?.(), s = a && this.R.stage.screen(a); p.want = s ? s[1] - hr.top - p.h / 2 : null; p.sx = s ? s[0] - hr.left : null; }
+    const room = { l: bot - Math.max(top, cap ? cap.bottom - hr.top + 16 : top), r: bot - top }, use = { l: 0, r: 0 };
+    const put = (p, k) => { side[k].push(p); use[k] += p.h + 14; }, fits = (p, k) => use[k] + p.h <= room[k];
+    for (const p of [...this.live].sort((a, b) => (a.sx === null) - (b.sx === null))) { const pref = p.spec.side || (p.sx !== null && p.sx < W * 0.46 ? 'l' : 'r'), o = pref === 'l' ? 'r' : 'l'; put(p, fits(p, pref) || !fits(p, o) ? pref : o); }
+    for (const k of ['l', 'r']) { const L = side[k].sort((a, b) => (a.want ?? 1e4) - (b.want ?? 1e4)); let y = k === 'l' ? bot - room.l : top; const total = L.reduce((t, p) => t + p.h + 14, -14); L.forEach((p, i) => { const after = L.slice(i).reduce((t, q) => t + q.h + 14, -14); p.y = Math.max(y, Math.min(p.want ?? y, bot - after)); y = p.y + p.h + 14; p.x = k === 'l' ? 28 : W - p.w - 28; p.card.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px)`; }); void total; }
+  }
+  frame() {
+    const hr = this.host.getBoundingClientRect(), narrow = hr.width <= 900;
+    for (const p of this.live) { p.frame?.(); if (!p.at) continue; const a = p.at(); if (!a || narrow || p.x === undefined) { p.line.style.opacity = p.dot.style.opacity = 0; continue; } const s = this.R.stage.screen(a), x = s[0] - hr.left, y = s[1] - hr.top, left = p.x + p.w / 2 < x, ex = left ? p.x + p.w : p.x, ey = Math.max(p.y + 22, Math.min(p.y + p.h - 22, y)), mx = (ex + x) / 2; p.line.style.opacity = p.dot.style.opacity = ''; p.line.setAttribute('d', `M${ex} ${ey}C${mx} ${ey} ${mx} ${y} ${x} ${y}`); p.dot.setAttribute('cx', x); p.dot.setAttribute('cy', y); }
+  }
+  off() { this.ro.disconnect(); this.live.forEach((p) => p.off?.()); this.svg.remove(); this.box.remove(); }
+}

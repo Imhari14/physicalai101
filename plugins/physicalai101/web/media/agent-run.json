@@ -1,0 +1,55 @@
+{
+ "tool": "Claude Code",
+ "date": "31 December 2026",
+ "goal": "Stack all three cubes in the circle.",
+ "cubes": [
+  [
+   0.255,
+   0.06,
+   0
+  ],
+  [
+   0.285,
+   -0.065,
+   0
+  ],
+  [
+   0.175,
+   -0.05,
+   0
+  ]
+ ],
+ "events": [
+  {
+   "tool": "look_at_table"
+  },
+  {
+   "tool": "move_cube",
+   "args": {
+    "cube": "red",
+    "to": "circle"
+   }
+  },
+  {
+   "tool": "move_cube",
+   "args": {
+    "cube": "blue",
+    "to": "on_red"
+   }
+  },
+  {
+   "text": "Red is in the circle and blue is on top of it. Now I'm putting green on top."
+  },
+  {
+   "tool": "move_cube",
+   "args": {
+    "cube": "green",
+    "to": "on_blue"
+   }
+  },
+  {
+   "text": "…stacked all three cubes in the circle: red at the bottom, blue in the middle, green on top. Every move worked.",
+   "end": true
+  }
+ ]
+}

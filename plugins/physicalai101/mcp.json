@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "physicalai101": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/mcp.mjs"
+      ]
+    }
+  }
+}

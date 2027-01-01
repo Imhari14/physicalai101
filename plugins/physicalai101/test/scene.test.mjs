@@ -1,0 +1,5 @@
+// A Free play scene written as text, for links that a person pastes to an AI.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { toText, fromText } from '../web/js/scene.js';
+const D = { title: 'Tea; for two: 100% (yes)', place: { id: 'comfy_cafe', turn: 0.25, table: 'oak' }, robots: { arm: [0.1, -0.2, 1.5], duck: [0.5, 0.4, 0] }, env: { gravity: 1.62, grip: 0.08 }, brain: 'moonwalk', things: [['kitchenware_bowl_q01', 0.25, -0.05, 0], ['dishware_mug_a01', 0.45, 0.333, -1.57]] };
+test('a scene survives the trip through a link', () => { const t = toText(D), b = fromText(t); assert.deepEqual(b, D); assert.match(t, /^[\w:;,.%-]+$/, 'nothing in it breaks a link'); assert.deepEqual(fromText(new URL('https://x.dev/#/lab/' + t).hash.split('/')[2]), D); });
+test('a plain scene stays short, and nonsense is not a scene', () => { assert.equal(toText({ title: 'A', place: { id: 'plain' }, robots: {}, env: { gravity: 9.81, grip: 1 }, brain: 'walk', things: [] }), 'name:A;place:plain,0'); for (const x of ['', 'hello', 'name:A', 'http://x.y']) assert.equal(fromText(x), null); });

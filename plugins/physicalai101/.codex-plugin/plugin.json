@@ -1,0 +1,25 @@
+{
+  "name": "physicalai101",
+  "version": "0.1.0",
+  "description": "A robot arm your AI can move. Opens a simulated SO-101 arm in your browser, next to your chat. No robot, no key, no account.",
+  "author": {
+    "name": "Hari PV"
+  },
+  "homepage": "https://github.com/Imhari14/physicalai101",
+  "repository": "https://github.com/Imhari14/physicalai101",
+  "license": "Apache-2.0",
+  "keywords": [
+    "robotics",
+    "physical-ai",
+    "so-101",
+    "mujoco",
+    "learning"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./codex.mcp.json",
+  "interface": {
+    "displayName": "Physical AI 101",
+    "shortDescription": "A simulated robot arm your AI can move",
+    "category": "Education"
+  }
+}

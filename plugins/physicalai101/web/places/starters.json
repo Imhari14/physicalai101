@@ -1,0 +1,99 @@
+[
+{
+"id": "brown_photostudio_02",
+"name": "Kitchen",
+"view": 0.0,
+"table": "oak",
+"far": 5,
+"by": "Sergej Majboroda"
+},
+{
+"id": "aerodynamics_workshop",
+"name": "Workshop",
+"view": 0.25,
+"table": "none",
+"far": 5,
+"by": "Oliksiy Yakovlyev"
+},
+{
+"id": "comfy_cafe",
+"name": "Café",
+"view": 0.27,
+"table": "walnut",
+"far": 5,
+"by": "Sergej Majboroda"
+},
+{
+"id": "photo_studio_loft_hall",
+"name": "Green loft",
+"view": 0.27,
+"table": "none",
+"far": 5,
+"by": "Sergej Majboroda"
+},
+{
+"id": "neon_photostudio",
+"name": "Neon studio",
+"view": 0.25,
+"table": "none",
+"far": 5,
+"by": "Sergej Majboroda"
+},
+{
+"id": "machine_shop_02",
+"name": "Machine shop",
+"view": 0.75,
+"table": "none",
+"far": 12,
+"by": "Sergej Majboroda"
+},
+{
+"id": "empty_warehouse_01",
+"name": "Warehouse",
+"view": 0.75,
+"table": "none",
+"far": 12,
+"by": "Sergej Majboroda"
+},
+{
+"id": "hospital_room",
+"name": "Treatment room",
+"view": 0.24,
+"table": "white",
+"far": 5,
+"by": "Oliksiy Yakovlyev"
+},
+{
+"id": "symmetrical_garden_02",
+"name": "Garden",
+"view": 0.0,
+"table": "none",
+"far": 40,
+"by": "Dimitrios Savva, Jarod Guest"
+},
+{
+"id": "spiaggia_di_mondello",
+"name": "Beach",
+"view": 0.95,
+"table": "none",
+"far": 40,
+"by": "Andreas Mischok"
+},
+{
+"id": "shanghai_bund",
+"name": "City at night",
+"view": 0.5,
+"table": "none",
+"far": 40,
+"by": "Greg Zaal"
+},
+{
+"id": "moon_lab",
+"name": "Moon test hall",
+"view": 0.52,
+"table": "none",
+"far": 12,
+"by": "Greg Zaal",
+"gravity": 1.62
+}
+]

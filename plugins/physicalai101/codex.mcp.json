@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "physicalai101": {
+      "command": "node",
+      "args": [
+        "./mcp.mjs"
+      ],
+      "cwd": ".",
+      "tool_timeout_sec": 120
+    }
+  }
+}
