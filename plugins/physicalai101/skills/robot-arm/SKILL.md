@@ -1,6 +1,6 @@
 ---
 name: robot-arm
-description: Open and use a simulated SO-101 robot arm in the browser. Use when someone wants to see, move, try or learn about a robot arm, the Microduck, physical AI, robot brains, inverse kinematics or vision-language-action models with the Physical AI 101.
+description: Open and use a simulated SO-101 robot arm in the browser. Use when someone wants to see, move, try or learn about a robot arm, the Microduck, physical AI, robot brains, inverse kinematics or vision-language-action models with Physical AI 101.
 ---
 
 # The robot arm

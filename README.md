@@ -1,6 +1,6 @@
 # Physical AI 101
 
-**One robot arm. One job. Three kinds of brain. Move the cube and see which one still gets it.**
+**What is physical AI? Meet two small robots, see what moves them, then give a robot arm three kinds of brain and compare them.**
 
 A simulated SO-101 robot arm that your own AI can move. Ask Claude Code, Codex or another coding tool to "stack all three cubes", and watch the arm do it in a browser page next to your chat. You need no robot, no key and no account.
 

@@ -90,7 +90,7 @@ async function runTool(name, a) {
   const go = async (hash) => { if (location.hash !== hash) location.hash = hash; for (let i = 0; i < 200; i++) { await wait(60); if (page?.ready) return; } };
   const need = async (kind) => { if (kind === 'so101' && room) { room.skipIntro(); return room.view; } const k = page?.name === 'playground' ? page.kind : null; if (k !== kind) await go(kind === 'so101' ? '#/home' : '#/playground/' + kind); if (kind === 'so101' && room) { room.skipIntro(); return room.view; } const v = await robot(kind); if (kind === 'microduck' && v.world.sim.fallen) v.world.reset(); return v; };
   if (lab?.w && ['look_at_table', 'page_state'].includes(name)) return { page: 'free play', note: 'Free play is open. Use the lab_ tools here.', ...(await lab.tool('lab_state', {})) }; // looking never leaves the page
-  if (name.startsWith('lab_')) { if (!lab) await go('#/lab'); if (!lab?.w) throw new Error('The Lab did not open.'); return lab.tool(name, a); }
+  if (name.startsWith('lab_')) { if (!lab) await go('#/lab'); if (!lab?.w) throw new Error('Free play did not open.'); return lab.tool(name, a); }
   if (name === 'go_to_step' && a.id === 'ways') { await go('#/arm'); return front.state(); }
   if (front && FRONT.includes(name)) return name === 'page_state' ? front.state() : front.tool(name, a);
   if ((!room || room.introOn) && ['look_at_table', 'move_cube', 'run_brain', 'reset_table'].includes(name) || ['run_brain', 'reset_table', 'move_duck'].includes(name)) { await go('#/arm'); if (!front) throw new Error('The page did not open.'); return front.tool(name, a); }
