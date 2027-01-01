@@ -41,7 +41,7 @@ export const STEPS = [
     after: (R) => { const [a, b] = [1, 2].map((i) => Math.round(R.arm.sim.target[i] * 57.2958)); return `Tricky, wasn’t it? You can’t tell a motor “go to the cube”. You can only tell it how far to turn. Here that’s ${a}° for the shoulder and ${b}° for the elbow. Finding those two numbers by hand is slow. A computer can do it for you.`; }, next: 'Let the computer do it' },
   { id: 'reach', of: 'classical', title: 'Now just move the cube.', text: (TOUCH ? 'Drag the red cube around the table with your finger.' : 'Move the red cube with your arrow keys.') + ' The hand stays above it. Watch the angles.', ball: true, start: (R) => R.follow(), pieces: [...keys('cube'), { type: 'reach' }], done: (R) => R.flags.ball > 0.14,
     after: 'The computer did the hard part. You only moved the cube. It worked out how far each motor should turn. This is called inverse kinematics, or IK for short.', next: 'How does it find them?' },
-  { id: 'how', of: 'classical', title: 'How does IK work?', text: 'IK finds how far each motor should turn. Press the yellow button to see how, one part at a time.', view: SIDE_VIEW, start: (R) => R.byHand(), pieces: [{ type: 'solver' }],
+  { id: 'how', of: 'classical', title: 'How does IK work?', text: 'IK finds how far each motor should turn. The yellow button shows you how, one part at a time.', view: SIDE_VIEW, start: (R) => R.byHand(), pieces: [{ type: 'solver' }],
  done: (R) => R.flags.opened && R.flags.solved,
     after: 'IK is very fast guessing. It tries different angles without moving the arm. When a guess puts the hand in the right place, the arm moves there.', next: 'Pick something up' },
   { id: 'recipe', of: 'classical', title: 'Follow the recipe.', text: 'A person wrote these steps, and IK finds the angles for each one. Run it.', start: (R) => R.recipeTable(), pieces: [{ type: 'recipe' }],
@@ -61,7 +61,7 @@ export const STEPS = [
   { id: 'run', of: 'learned', title: 'Tell it what to do.', text: 'This AI model learned from those recordings. Type “pick up the red cube”.', robot: true, pieces: [{ type: 'flow' }],
     hint: (R) => { if (R.pilot?.on) return 'Watch the arm. The model looks at the pictures and decides each move.'; const c = R.flags.colors; return !c ? '' : c.size === 1 ? 'Now ask for a different colour.' : [...c].map(([k, v]) => `${k}: ${v}`).join(' · '); }, done: (R) => R.flags.colors?.size >= 2,
     after: 'It chose those moves itself. Nobody wrote the steps this time. The model looked at the pictures, read your sentence and decided how to move.', next: 'What did I just run?' },
-  { id: 'model', of: 'learned', title: 'You ran a VLA.', robot: true, text: 'VLA is short for vision-language-action. It takes in pictures and words, and gives out movement. Press the yellow button to see how.', start: (R) => R.openModel(),
+  { id: 'model', of: 'learned', title: 'You ran a VLA.', robot: true, text: 'VLA is short for vision-language-action. It takes in pictures and words, and gives out movement. The yellow button shows you how.', start: (R) => R.openModel(),
     pieces: [{ type: 'inside' }], done: (R) => R.flags.opened,
     after: 'That’s all four parts. Ours is very small: it has 3.3 million numbers inside and only knows this table. SmolVLA, a model people use on real arms, has 450 million.', next: 'Try a third brain' },
   // ---- agentic ----

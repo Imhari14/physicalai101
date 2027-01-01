@@ -20,7 +20,7 @@ Do this with the simulated robots in Physical AI 101, so I can watch. Run this o
 git clone --depth 1 https://github.com/Imhari14/physicalai101 "$HOME/.physicalai101"; node "$HOME/.physicalai101/play.mjs"
 ```
 
-Your tool asks you before it runs the line. Then the robots open in your browser and your AI can move them, in the same chat. To start from a place and a job you like, pick them in [Free play](https://physicalai101.pages.dev/#/lab) and press **Copy for your AI**.
+Your tool asks you before it runs the line. Then the robots open in your browser and your AI can move them, in the same chat. To start from a place and a job you like, pick them in [Free play](https://physicalai101.pages.dev/#/lab) and pick your AI.
 
 The line also adds the plug-in to Claude Code or Codex for later chats. In a new Claude Code chat, type `/physicalai101:play` and what you want. The plug-in's moves then run without asking you each time. Only saving recordings to your computer still asks.
 
@@ -77,7 +77,7 @@ git clone https://github.com/Imhari14/physicalai101
 
 The site is one story in 18 short steps: the robots, what moves them, and each brain in turn. Then comes **Free play**, where your own AI takes over.
 
-**Free play** has both robots, real places and thousands of objects. Nothing in it is scripted. Pick a place and a job, or build your own scene. Press **Copy for your AI** and paste the message in your AI's chat. It opens the same scene on your computer and works out the moves itself.
+**Free play** has both robots, real places and thousands of objects. Nothing in it is scripted. Pick a place and a job, or build your own scene. Pick your AI and paste the message in its chat. It opens the same scene on your computer and works out the moves itself.
 
 ## Privacy
 
