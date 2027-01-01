@@ -4,7 +4,7 @@ import { h, icon } from './ui.js'; import { TOUCH } from './journey.js';
 const seen = (e) => e && !e.disabled && !e.closest('[hidden],.gone') && e.offsetParent !== null;
 
 /** What each lesson wants next. `el` is a control, `p` a place on the table. Nothing means: just watch. */
-const keys = (q) => ({ el: q('.armkeys')?.firstElementChild, say: 'Hold these' });
+const keys = (q) => ({ el: q('.armkeys')?.firstElementChild, say: TOUCH ? 'Press the arrows' : 'Use arrow keys' });
 const LESSONS = {
   wake: (R, b, q) => (TOUCH ? null : keys(q)), // on a phone the hand carries its own handle
   duck: (R, b) => (R.flags.pushed && R.duckView.world.sim.policyOn ? b('Switch off balance') : b('Push it')),
@@ -14,10 +14,10 @@ const LESSONS = {
   angle: (R, b) => (R.motor.sim.sensor ? (R.flags.shoved ? null : b('Push the lever')) : b('Add a sensor') || b('Run for')),
   actuator: (R, b, q) => (R.flags.packed ? { el: q('input[type=range]'), say: 'Slide this' } : b('Put them')),
   byhand: (R, b, q) => keys(q),
-  reach: (R, b, q) => (TOUCH ? { p: R.ballAt, say: 'Drag me' } : keys(q)),
+  reach: (R, b, q) => (TOUCH ? { p: R.ballAt, say: 'Drag the cube' } : keys(q)),
   how: (R, b, q) => ({ el: q('.guide>.acts .primary') }), classic: (R, b, q) => ({ el: q('.guide>.acts .primary') }), model: (R, b, q) => ({ el: q('.guide>.acts .primary') }),
   recipe: (R, b) => { const c = R.cube('red'); return R.flags.recipeWorked && (c[2] > 0.03 || Math.hypot(c[0] - 0.25, c[1] - 0.12) < 0.02) ? b('Move the red cube') : b('Run it'); },
-  eyes: (R, b, q) => (TOUCH ? { p: R.cube('red'), say: 'Drag me' } : keys(q)),
+  eyes: (R, b, q) => (TOUCH ? { p: R.cube('red'), say: 'Drag the cube' } : keys(q)),
   policy: (R, b) => { if (R.moves && R.cueMoves !== R.moves) R.cueUsed = true; const x = b('Go above red'); return R.cueUsed || !x ? null : { el: x.el.parentElement, say: 'Your turn' }; }, // the order is the puzzle, so it does not give that away
   amount: (R, b, q) => { const o = q('.opts'); return o ? { el: o, say: 'Pick one' } : R.job ? null : b('Record one here'); },
   run: (R) => { const t = R.input.value.trim(), sent = t && t === R.sent; if (R.pilot?.on || (sent && R.saying !== t)) return null; return t && !sent ? { el: R.sendB, say: 'Send it' } : { el: R.input, say: R.flags.colors?.size ? 'Another colour' : 'Type here' }; },
