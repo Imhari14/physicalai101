@@ -1,6 +1,7 @@
 ---
-name: robot-arm
-description: Play with two simulated robots in the browser, an SO-101 robot arm and a small walking duck, in real places with thousands of objects. Use when someone wants to see, move, try or learn about a robot arm, the Microduck, physical AI, robot brains, inverse kinematics or vision-language-action models with Physical AI 101.
+name: play
+description: Play with two simulated robots in the browser, an SO-101 robot arm and a small walking duck, in real places with thousands of objects. Use when someone wants to see, move, try or learn about a robot arm, the Microduck, physical AI, robot brains, inverse kinematics or vision-language-action models with Physical AI 101. Load it again for each new request about the robots.
+allowed-tools: mcp__plugin_physicalai101_physicalai101__open_page mcp__plugin_physicalai101_physicalai101__page_state mcp__plugin_physicalai101_physicalai101__run_brain mcp__plugin_physicalai101_physicalai101__move_duck mcp__plugin_physicalai101_physicalai101__reset_table mcp__plugin_physicalai101_physicalai101__compose mcp__plugin_physicalai101_physicalai101__look_at_table mcp__plugin_physicalai101_physicalai101__move_cube mcp__plugin_physicalai101_physicalai101__go_to_step mcp__plugin_physicalai101_physicalai101__run_model mcp__plugin_physicalai101_physicalai101__test_model mcp__plugin_physicalai101_physicalai101__show_teacher mcp__plugin_physicalai101_physicalai101__lab_state mcp__plugin_physicalai101_physicalai101__lab_find_objects mcp__plugin_physicalai101_physicalai101__lab_build mcp__plugin_physicalai101_physicalai101__lab_arm mcp__plugin_physicalai101_physicalai101__lab_duck mcp__plugin_physicalai101_physicalai101__lab_duck_brain mcp__plugin_physicalai101_physicalai101__lab_test mcp__plugin_physicalai101_physicalai101__lab_move_robot mcp__plugin_physicalai101_physicalai101__lab_open mcp__plugin_physicalai101_physicalai101__find_resources
 ---
 
 # The robots

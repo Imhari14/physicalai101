@@ -6,26 +6,37 @@ A simulated SO-101 robot arm that your own AI can move. Ask Claude Code, Codex o
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org) 20 or newer.
+You need [Node.js](https://nodejs.org) 20 or newer, and Git. Paste this in the chat of Claude Code, Codex or another AI that can run commands:
 
-**Claude Code**
+```
+Open the robots and give me two ideas to try.
+
+Do this with the simulated robots in Physical AI 101, so I can watch. Run this one line exactly as it is, then follow what it prints:
+
+git clone --depth 1 https://github.com/Imhari14/physicalai101 "$HOME/.physicalai101"; node "$HOME/.physicalai101/play.mjs"
+```
+
+Your tool asks you before it runs the line. Then the robots open in your browser and your AI can move them, in the same chat. To start from a place and a job you like, pick them in [Free play](https://physicalai101.pages.dev/#/lab) and press **Copy for your AI**.
+
+The line also adds the plug-in to Claude Code or Codex for later chats. In a new Claude Code chat, type `/physicalai101:play` and what you want. The plug-in's moves then run without asking you each time. Only saving recordings to your computer still asks.
+
+<details><summary><b>Add only the plug-in</b></summary>
+
+Claude Code:
 
 ```
 claude plugin install physicalai101 --marketplace Imhari14/physicalai101
 ```
 
-**Codex**
+Codex:
 
 ```
 codex plugin marketplace add Imhari14/physicalai101
 codex plugin add physicalai101@physicalai101
 ```
 
-Then start your tool and say:
-
-> Let me play with the robots.
-
-The page opens in the tool's built-in browser if it has one that the AI can open. Otherwise it opens in your normal browser.
+Then open a new chat. The page opens by itself the first time.
+</details>
 
 <details><summary><b>Cursor, VS Code, Antigravity and other tools that support MCP</b></summary>
 
@@ -70,7 +81,7 @@ The site is one story in 18 short steps: the robots, what moves them, and each b
 - It never starts an AI, asks for a key or sees your login. Your coding tool does the thinking, under your own account and its own rules.
 - The plug-in can move the simulated robots and read what is on the page. It has no tool to read your files.
 - What you type and what the robots do goes to the AI you chose, as in any other chat. Free play downloads extra places from Poly Haven, and extra objects and duck brains from Hugging Face, when you pick them.
-- Your progress and recordings are saved in a `physicalai101` folder in your home folder.
+- Your progress and recordings are saved in a `physicalai101` folder in your home folder. The one-line start keeps the code in `.physicalai101` next to it. Delete both to remove everything, and remove the plug-in in your tool.
 
 ## Without an AI
 

@@ -49,14 +49,18 @@ function saveFile(req, url) {
   const file = path.join(DATASETS, name, rel); fs.mkdirSync(path.dirname(file), { recursive: true });
   return new Promise((ok, no) => { let n = 0; const out = fs.createWriteStream(file); req.on('data', (d) => { if ((n += d.length) > 1.5e9) { req.destroy(); out.destroy(); no(new Error('That file is too large.')); } }); out.on('error', () => no(new Error('The file could not be written. Is the disk full?'))); out.on('finish', () => { if (rel === 'meta/info.json') openSets.delete(name); ok({ ok: true, bytes: n }); }); req.pipe(out); });
 }
+/** The part of a link that describes a scene. Anything that does not look like one is dropped. */
+const sceneOf = (x) => { const s = String(x || '').split('#/lab/').pop(); return s.length < 6000 && /^[\w%:;,.~-]+$/.test(s) ? s : ''; }; let next = null;
 const routes = {
-  'GET /api/health': () => ({ ok: true, name: 'physicalai101', pages: clients.size }),
+  'GET /api/health': () => ({ ok: true, name: 'physicalai101', pages: clients.size, visible: [...clients].filter((c) => c.seen !== false).length }),
   'GET /api/tools': () => TOOLS,
   'GET /api/state': () => readState(),
   'POST /api/state': (b) => { fs.mkdirSync(path.dirname(stateFile), { recursive: true }); fs.writeFileSync(stateFile, JSON.stringify({ lessons: b.lessons || {}, step: String(b.step || '').slice(0, 40) }, null, 2)); return { ok: true }; },
   'POST /api/tool-result': (b) => { const w = waiting.get(b.id); if (w) { clearTimeout(w.timer); waiting.delete(b.id); b.error ? w.reject(new Error(b.error)) : w.resolve(b.result); } return { ok: !!w }; },
   'POST /api/datasets/new': (b) => newDataset(b),
-  'POST /api/focus': (b) => { if (byId(b.client)) active = b.client; return { ok: true }; },
+  'POST /api/focus': (b) => { const c = byId(b.client); if (!c) return { ok: true }; if (typeof b.visible === 'boolean') c.seen = b.visible; if (b.scene !== undefined) c.scene = sceneOf(b.scene); if (b.visible === undefined || (b.visible && byId(active)?.seen === false)) active = b.client; return { ok: true }; },
+  // The next tab opens on this scene, or else on the one in the tab nobody can see. That tab then steps aside.
+  'POST /api/scene': (b) => { const old = [...clients].filter((c) => c.seen === false), from = old.find((c) => c.studioId === active) || old.at(-1); next = { scene: sceneOf(b.link) || from?.scene || '', at: Date.now(), old }; return { ok: true }; },
 };
 export const server = http.createServer(async (req, res) => {
   if (!allowed(req)) return send(res, 403, { error: 'Not allowed' });
@@ -67,7 +71,7 @@ export const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && p === '/api/datasets/file') return send(res, 200, await saveFile(req, new URL(req.url, 'http://x')));
     const h = routes[`${req.method} ${p}`];
     if (h) return send(res, 200, await h(req.method === 'POST' ? await body(req) : null));
-    if (p === '/play') { res.writeHead(302, { location: '/#/lab' }); return res.end(); } // where a coding tool starts
+    if (p === '/play') { const n = next && Date.now() - next.at < 120e3 ? next : null; next = null; n?.old.forEach((c) => clients.has(c) && c.seen === false && push(c, { kind: 'moved' })); res.writeHead(302, { location: '/#/lab' + (n?.scene ? '/' + n.scene : ''), 'cache-control': 'no-store' }); return res.end(); } // where a coding tool starts
     if (p === '/arm') { res.writeHead(302, { location: '/#/arm' }); return res.end(); } // a short address that opens straight on the arm
     if (p.startsWith('/api/')) return send(res, 404, { error: 'Not found' });
     const file = path.normalize(path.join(WEB, p === '/' ? 'index.html' : p));

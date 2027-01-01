@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import http from 'node:http'; import os from 'node:os'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), PORT = 7951, MOCK = 7952, H = { 'content-type': 'application/json', 'x-studio': '1' }, base = `http://127.0.0.1:${PORT}`;
-const env = { ...process.env, STUDIO_PORT: PORT, STUDIO_STATE: path.join(os.tmpdir(), `studio-test-${process.pid}.json`), STUDIO_TEST_BASE: `http://127.0.0.1:${MOCK}/v1` }; delete env.STUDIO_HOST;
+const env = { ...process.env, STUDIO_PORT: PORT, STUDIO_NO_BROWSER: '1', STUDIO_STATE: path.join(os.tmpdir(), `studio-test-${process.pid}.json`), STUDIO_TEST_BASE: `http://127.0.0.1:${MOCK}/v1` }; delete env.STUDIO_HOST;
 let srv, mock, seen = [];
 const raw = (o, body) => new Promise((ok, no) => { const r = http.request({ host: '127.0.0.1', port: PORT, ...o }, (res) => { let b = ''; res.on('data', (d) => (b += d)); res.on('end', () => ok({ status: res.statusCode, body: b })); }); r.on('error', no); r.end(body); });
 /** A stand-in for the browser: answers tool calls and records tutor events. */
