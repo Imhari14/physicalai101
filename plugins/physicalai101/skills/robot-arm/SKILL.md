@@ -1,26 +1,34 @@
 ---
 name: robot-arm
-description: Open and use a simulated SO-101 robot arm in the browser. Use when someone wants to see, move, try or learn about a robot arm, the Microduck, physical AI, robot brains, inverse kinematics or vision-language-action models with Physical AI 101.
+description: Play with two simulated robots in the browser, an SO-101 robot arm and a small walking duck, in real places with thousands of objects. Use when someone wants to see, move, try or learn about a robot arm, the Microduck, physical AI, robot brains, inverse kinematics or vision-language-action models with Physical AI 101.
 ---
 
-# The robot arm
+# The robots
 
-1. Call `open_page`. If this app has its own browser or preview panel that you can open, use `where: "link"` and open the address there, so the arm sits next to the chat. Otherwise use `where: "browser"`.
-2. If the message is about Free play, a place, or objects other than the three cubes, go to the Free play part below. Otherwise call `look_at_table` before you plan. Cubes are 2.4 cm wide.
-3. Move one cube at a time with `move_cube`. Read `worked` after each move. If a move failed, look again and try once more, then say so.
-4. A stack is built from the bottom up. To stack in the circle, put the first cube in the `circle`, then use `on_red`, `on_blue` or `on_green`.
-5. Finish with one or two plain sentences: what you did, and whether it worked.
+Call `open_page`. If this app has its own browser or preview panel that you can open, use `where: "link"` and open the address there, so the robots sit next to the chat. Otherwise use `where: "browser"`.
 
-The Microduck stands beside the arm. Use `move_duck` to walk it somewhere, push it or make it quack. The person can walk it with the arrow keys.
+It opens Free play: a real place, the arm, the duck and things to move. Nothing there is scripted. You choose every move, and the person watches.
 
-To show why robots need more than fixed steps, use `run_brain`: run `rules` once, then again with a new `x` and `y` for the red cube, then `learned` with the same place. Ask the person to guess first.
+## Play
 
-## Free play
+1. If the message has a link with `#/lab/` in it, call `lab_open` with that link. It is a scene the person built.
+2. Call `lab_state` before you plan.
+3. Make one move at a time with `lab_arm` and `lab_duck`, and read `worked` after each. If something failed, look again and try another way, then say so.
+4. Finish with one or two plain sentences: what you did, and whether it worked.
 
-Free play is a second page, with real places, thousands of objects and a duck that can carry small things. Only the `lab_` tools work there; `move_cube` and `move_duck` belong to the robot arm page and would leave it.
+If the person has no job in mind, look around and offer two ideas that use what is there.
 
-- If the message has a link with `#/lab/` in it, call `open_page`, then `lab_open` with that link. It is a scene the person built.
-- Call `lab_state` before you plan. Nothing there is scripted: you choose every move.
-- After each move, read `worked`. If something failed, look again and try another way, then say so.
+## Build a scene
 
-Be honest: this is a simulator, cube positions come straight from it, and a real robot would need a camera.
+If the person describes a scene ("a picnic in a garden", "take them to the Moon"), make it. Find things with `lab_find_objects`, then set them out once with `lab_build` and a place. Choose at least two things the arm can hold and put them where it can reach. Add something small the duck can carry. Then play in it.
+
+## Cubes and the three brains
+
+Three cubes and the robot brains are on another page. Open it with `go_to_step` and the id `ways`. The `lab_` tools do not work there.
+
+- Call `look_at_table` before you plan. Cubes are 2.4 cm wide. Move one at a time with `move_cube`.
+- A stack is built from the bottom up. To stack in the circle, put the first cube in the `circle`, then use `on_red`, `on_blue` or `on_green`.
+- To show why robots need more than fixed steps, use `run_brain`: run `rules` once, then again with a new `x` and `y` for the red cube, then `learned` with the same place. Ask the person to guess first.
+- `move_duck` walks the duck there.
+
+Be honest: this is a simulator, positions come straight from it, and a real robot would need a camera.

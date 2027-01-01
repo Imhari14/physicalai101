@@ -28,7 +28,7 @@ function wanted({ room: R, lab: L }) {
     const box = R.pieces.box, q = (s) => [...box.querySelectorAll(s)].find(seen), b = (t) => { const el = [...box.querySelectorAll('button')].find((e) => e.textContent.startsWith(t) && seen(e)); return el && { el }; };
     const w = LESSONS[R.step.id]?.(R, b, q); return w && (w.p || seen(w.el)) ? { ...w, at: R.step.id } : null;
   }
-  if (L?.w && !L.cueUsed) { const el = L.said?.querySelector('button'); return seen(el) ? { el, say: 'Try this', at: 'lab' } : null; }
+  if (L?.w && !L.cueUsed) { const el = !L.copied && !L.building && L.guide?.querySelector('.btn.primary'); return el && seen(el) ? { el, say: 'Press this', at: 'lab' } : null; }
   return null;
 }
 
@@ -41,7 +41,7 @@ export class Cue {
   draw() {
     const pages = this.pages(), w = wanted(pages), now = performance.now(), key = w ? w.at + (w.say || w.el.textContent) : ''; if (key !== this.key) { this.key = key; this.since = now; }
     const show = w && !this.down && now - this.since > 500 && now - this.last > 900; this.root.hidden = !show; if (!show) return;
-    let r, side; const W = innerWidth, small = W <= 900, card = w.el?.closest('.piece,.foot.docked'), slide = w.el?.type === 'range';
+    let r, side; const W = innerWidth, small = W <= 900, card = w.el?.closest('.piece,.foot.docked,.lab-guide'), slide = w.el?.type === 'range';
     if (w.p) { const s = this.screen([w.p[0], w.p[1], w.p[2]]); r = { left: s[0] - 24, top: s[1] - 24, width: 48, height: 48 }; side = 'top'; } else { r = w.el.getBoundingClientRect(); if (slide) { const f = (w.el.value - w.el.min) / (w.el.max - w.el.min), k = 26; r = { left: r.left + f * (r.width - k), top: r.top + r.height / 2 - k / 2, width: k, height: k }; } }
     const below = r.top + r.height > innerHeight - 4; if (r.top + r.height < 56) { this.root.hidden = true; return; } this.ring.hidden = below; this.pill.hidden = false; // on a phone the control can be further down the page
     const say = below ? 'Scroll down' : w.say || 'Press this'; if (this.word.textContent !== say) this.word.textContent = say; const pw = this.pill.offsetWidth, ph = this.pill.offsetHeight, g = 14, cy = r.top + r.height / 2; let x, y;

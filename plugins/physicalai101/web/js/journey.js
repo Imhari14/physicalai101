@@ -66,5 +66,5 @@ export const STEPS = [
     after: 'That’s all four parts. Ours is very small: it has 3.3 million numbers inside and only knows this table. SmolVLA, a model people use on real arms, has 450 million.', next: 'Try a third brain' },
   // ---- agentic ----
   { id: 'agent', of: 'agentic', title: 'Give it a goal.', text: 'The third kind of brain is an AI like Claude or ChatGPT. It gets a goal, looks at the table and decides the steps by itself.', agent: true, start: (R) => R.arm.reset(), pieces: [{ type: 'agent' }], done: (R) => R.flags.agentDone,
-    after: 'The AI worked out the steps. It only got the goal. It looked at the table, moved the cubes one at a time and checked the result. An AI that plans and acts like this is called an agent.', next: 'Use your own AI', to: '#/ai' },
+    after: 'The AI worked out the steps. It only got the goal. It looked at the table, moved the cubes one at a time and checked the result. An AI that plans and acts like this is called an agent.', next: 'Use your own AI', to: '#/lab' },
 ];

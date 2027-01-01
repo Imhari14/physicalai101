@@ -67,6 +67,7 @@ export const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && p === '/api/datasets/file') return send(res, 200, await saveFile(req, new URL(req.url, 'http://x')));
     const h = routes[`${req.method} ${p}`];
     if (h) return send(res, 200, await h(req.method === 'POST' ? await body(req) : null));
+    if (p === '/play') { res.writeHead(302, { location: '/#/lab' }); return res.end(); } // where a coding tool starts
     if (p === '/arm') { res.writeHead(302, { location: '/#/arm' }); return res.end(); } // a short address that opens straight on the arm
     if (p.startsWith('/api/')) return send(res, 404, { error: 'Not found' });
     const file = path.normalize(path.join(WEB, p === '/' ? 'index.html' : p));

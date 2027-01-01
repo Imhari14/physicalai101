@@ -20,13 +20,13 @@ async function ensureStudio() {
   return false;
 }
 
-const OPEN = { name: 'open_page', annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }, description: 'Open the robot arm page. Call this first, whenever someone wants to see or use the robot arm, the duck or Physical AI 101. If this app has its own browser or preview panel that you can open, call with where "link" and open the address there, so it sits next to the chat. Otherwise use where "browser", which opens the normal web browser.', inputSchema: { type: 'object', properties: { where: { type: 'string', enum: ['link', 'browser'] } }, required: ['where'], additionalProperties: false } };
+const OPEN = { name: 'open_page', annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }, description: 'Open Free play: a real place with a robot arm, a small walking duck and things to move. Call this first, whenever someone wants to see or use the robots, the robot arm, the duck or Physical AI 101. If this app has its own browser or preview panel that you can open, call with where "link" and open the address there, so it sits next to the chat. Otherwise use where "browser", which opens the normal web browser.', inputSchema: { type: 'object', properties: { where: { type: 'string', enum: ['link', 'browser'] } }, required: ['where'], additionalProperties: false } };
 async function openStudio({ where } = {}) {
-  if (!(await ensureStudio())) throw new Error('The local server did not start. Is Node.js 20 or newer installed?'); const url = BASE + '/arm', pages = async () => (await (await fetch(BASE + '/api/health')).json()).pages;
-  if (await pages()) return { open: true, url, next: 'The page is already open. Ask what they want the arm to do.' };
+  if (!(await ensureStudio())) throw new Error('The local server did not start. Is Node.js 20 or newer installed?'); const url = BASE + '/play', pages = async () => (await (await fetch(BASE + '/api/health')).json()).pages;
+  if (await pages()) return { open: true, url, next: 'The page is already open. If they have not said what they want, call lab_state and offer two ideas for what is there.' };
   if (where === 'link') return { open: false, url, next: 'Open this address in the browser or preview panel inside this app. If you have none, call open_page again with where "browser".' };
   const [c, a] = process.platform === 'win32' ? ['explorer', [url]] : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]]; spawn(c, a, { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
-  for (let i = 0; i < 60; i++) { await new Promise((r) => setTimeout(r, 250)); if (await pages()) return { open: true, url, next: 'The page is open. Ask what they want the arm to do, for example: stack all three cubes in the circle.' }; }
+  for (let i = 0; i < 60; i++) { await new Promise((r) => setTimeout(r, 250)); if (await pages()) return { open: true, url, next: 'The page is open. If they have not said what they want, call lab_state and offer two ideas for what is there.' }; }
   return { open: false, url, next: 'The browser did not open by itself. Give the person this address.' };
 }
 let tools = null;
@@ -47,7 +47,7 @@ async function handle(msg) {
     if (method === 'initialize') {
       return reply(id, { protocolVersion: params?.protocolVersion || '2025-06-18', capabilities: { tools: {} },
         serverInfo: { name: 'physicalai101', version: '0.1.0' },
-        instructions: 'A simulated SO-101 robot arm (and a walking duck) in a web page on this computer. The person watches every move, so call open_page first. Then look_at_table before you plan, move one cube at a time with move_cube, and check each result. Say in one or two plain sentences what you did and whether it worked. Positions come straight from the simulator; a real robot would need a camera.' });
+        instructions: 'Two simulated robots, an SO-101 arm and a walking duck, in real places with thousands of objects, in a web page on this computer. The person watches every move, so call open_page first. It opens Free play, where you use the lab_ tools: lab_state before you plan, then one move at a time, and check each result. If the person describes a scene, build it with lab_find_objects and lab_build. Cubes and the robot brains are on another page: open it with go_to_step and the id ways, then use look_at_table, move_cube and run_brain. Say in one or two plain sentences what you did and whether it worked. Positions come straight from the simulator; a real robot would need a camera.' });
     }
     if (method === 'ping') return reply(id, {});
     if (method === 'tools/list') return reply(id, { tools: await getTools() });

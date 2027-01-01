@@ -27,7 +27,7 @@ codex plugin add physicalai101@physicalai101
 
 Then start your tool and say:
 
-> Open the robot arm.
+> Let me play with the robots.
 
 The page opens in the tool's built-in browser if it has one that the AI can open. Otherwise it opens in your normal browser.
 
@@ -50,10 +50,11 @@ git clone https://github.com/Imhari14/physicalai101
 
 ## Things to say
 
-- Stack all three cubes in the circle.
-- Line up the cubes: red, green, blue.
+- Set up a picnic in a garden and let the duck bring the strawberry to the arm.
+- Take both robots to the Moon and give them something to do.
+- Build a tower in the neon studio, as high as you can.
+- Stack the three cubes in the circle.
 - Show me why fixed steps are not enough. Move the cube and run both brains.
-- Let the duck bring the strawberry to the arm.
 
 ## The three brains
 
@@ -63,9 +64,9 @@ git clone https://github.com/Imhari14/physicalai101
 | **2. Learned by copying** | A small vision-language-action model looks through two cameras. It runs in your browser. | Usually finds it |
 | **3. Thinks with an AI** | Your own AI gets a goal, plans the steps and checks the result. | Can take on jobs nobody trained it for |
 
-The site is one story in 18 short steps: the robots, what moves them, and each brain in turn. Then comes **your own AI**: a page with the arm and a small walking duck, where your AI does what you ask.
+The site is one story in 18 short steps: the robots, what moves them, and each brain in turn. Then comes **Free play**, where your own AI takes over.
 
-**Free play** has both robots, real places and thousands of objects. Nothing in it is scripted. Set up a scene, press **Use with your AI**, and paste the message in your AI's chat. It opens the same scene on your computer and works out the moves itself.
+**Free play** has both robots, real places and thousands of objects. Nothing in it is scripted. Pick a place and a job, or build your own scene. Press **Copy for your AI** and paste the message in your AI's chat. It opens the same scene on your computer and works out the moves itself.
 
 ## Privacy
 
