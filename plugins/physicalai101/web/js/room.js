@@ -24,7 +24,7 @@ export class Room {
     this.view.place.position.set(0, 0, 0); this.view.place.rotation.z = 0; this.view.marker.visible = false; this.props(); arm.sim.driver = null; arm.pilot = null; arm.onTick = () => this.tick(); st.show([this.view, this.duckView]); this.pieces = new Pieces(this.host.parentElement, this);
     arm.reset({ pose: ARM_READY, cubes: [[0.27, 0.1, 0.2], [0.29, 0.02, 0], [0.2, 0.06, -0.2]] }); this.view.explode(0); this.bar.inert = false; this.chips.inert = false;
     this.view.bodies.forEach((_, b) => b && b < partOfBody.length && this.view.setAlive(b, 1, true));
-    this.duck.enter(this.awake ? [0.05, 0.47] : [0.3, 0.95], [0.03, 0.46], [0.8, -0.3]); this.touch(); st.onFrame = (dt) => this.frame(dt);
+    this.duck.enter(this.awake || want ? [0.05, 0.47] : [0.3, 0.95], [0.03, 0.46], [0.8, -0.3]); duck.canWalk().then(() => (this.duckWalks = true), () => {}); this.touch(); st.onFrame = (dt) => this.frame(dt);
     if (want) this.S.step = want; this.seat(1.6); if (this.introOn) this.intro(); else this.go(this.resume());
   }
   resume() { return (STEPS.find((s) => s.id === this.S.step) || STEPS.find((s) => !this.S.lessons[s.id]) || STEPS.at(-1)).id; }
@@ -85,6 +85,7 @@ export class Room {
     this.take?.end(true); this.take = null; const opened = this.view.apart || 0, before = this.motorOn; if (!this.getReady) this.getReady = setTimeout(() => this.warmMotor(), 1500);
     this.skipIntro();
     const s = STEPS.find((x) => x.id === id) || STEPS[0]; this.step = s; this.flags = {}; this.S.step = s.id; if (location.hash.startsWith('#/home') || !location.hash) history.replaceState(null, '', '#/home/' + s.id); this.finished = false; this.composed = false; this.cueUsed = false; this.sent = ''; this.slid = 0; this.aim = null; this.pulling = false; this.cueMoves = this.moves; this.takeOver(); this.covered = null; if (this.pilot) this.pilot.blind = null; const out = s.id === 'motor' && !before && !matchMedia('(prefers-reduced-motion: reduce)').matches; if (!out) this.pull(0); this.clearTrails(); this.path3 = []; this.asGoal = false; this.duckOn(true); this.setScene(s, out);
+    if (s.id === 'duck' && !this.duckWalks) this.duck.enter([0.05, 0.47], [0.03, 0.46], [0.8, -0.3]); // its walking brain is still downloading, so it can't walk in
     this.eyesOn(!!s.pieces?.some((p) => p.type === 'camera')); if (s.robot) this.wakeBrain().catch(() => this.note('The model could not load.', 'Reload the page, then try again.')); this.setMode(s.agent ? 'goal' : s.robot ? 'robot' : 'ask'); this.modeB.hidden = !s.robot; this.host.parentElement.classList.toggle('only-guide', s.id === 'model'); if (s.id !== 'wake' && this.awake < 6) this.wakeAll();
     if (s.id === 'amount') this.arm.reset();
     if (s.id === 'run') { this.arm.reset({ cubes: comparisonTable }); this.saying = ''; }
