@@ -13,7 +13,7 @@ export function ownAi() {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const video = h('video', { src: '/media/codex-run.mp4', poster: '/media/codex-run.jpg', loop: true, playsinline: true, preload: 'metadata', 'aria-label': 'Codex, in the chat on the right, is asked to stack three cubes and walk the duck over. The robots on the left do it.' }); video.muted = true; if (still) video.controls = true; else video.autoplay = true;
   return h('section.own', h('h1', 'Use your own AI.'), h('p.own-line', matchMedia('(pointer: coarse) and (hover: none)').matches ? 'On your computer, paste this in the terminal.' : 'Paste this in your terminal.'), pick, h('div.own-code', pre, copy), then,
-    h('figure', video, h('figcaption', 'A real run of Codex inside VS Code, recorded on 1 January 2027. It plays 4 times faster, and some waiting is cut out. The robots are simulated.')),
+    h('figure', video, h('figcaption', 'A real run of Codex inside VS Code, recorded on 1 January 2027. It plays 3 times faster. The robots are simulated.')),
     h('p.own-more', 'Want your own scene? Build it in ', h('a', { href: '#/lab' }, 'Free play'), ' and press “Use with your AI”.'),
     h('p.own-more', 'Free and open source. Needs Node.js. ', h('a', { href: `https://github.com/${REPO}`, target: '_blank', rel: 'noopener' }, 'Code, and other tools', icon('out'))));
 }
