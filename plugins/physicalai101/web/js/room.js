@@ -1,9 +1,11 @@
 // The room: the robot fills the page, and the interface grows out of it.
 import * as THREE from 'three'; import { h, icon, post, toast } from './ui.js'; import { loadArm, loadDuck, wilson } from './runtime.js'; import { RobotView } from './stage.js'; import { Eyes } from './eyes.js';
-import { VLA, Pilot, meaning } from './vla.js'; import { Expert, randomScene } from './expert.js'; import { ArmSim, CUBE, COLORS, ARM_READY } from './sim.js'; import { Pieces, PARTS, TYPES, partOfBody } from './pieces.js'; import { STEPS, TOUCH } from './journey.js'; import { Companion } from './companion.js'; import { MotorView } from './motor.js'; import { TakeOut } from './takeout.js'; import { Replay } from './replay.js';
+import { VLA, Pilot, meaning } from './vla.js'; import { Expert, randomScene } from './expert.js'; import { ArmSim, CUBE, COLORS, ARM_READY } from './sim.js'; import { Pieces, PARTS, TYPES, partOfBody } from './pieces.js'; import { STEPS, FAR_VIEW, NEAR_VIEW, TOUCH } from './journey.js'; import { Companion } from './companion.js'; import { MotorView } from './motor.js'; import { TakeOut } from './takeout.js'; import { Replay } from './replay.js';
 // Separated targets keep the two language and camera comparisons reproducible.
 const brainsTable = [[0.22, 0.02, 0.3], [0.27, 0.09, 0], [0.19, 0.1, 0]]; // a table all three brains can manage
 const comparisonTable = [[0.245, 0, 0], [0.225, 0.125, 0], [0.195, -0.105, 0]];
+/** How close an imagined arm is, as a colour: cold, warmer, hot, very hot. */
+const WARMTH = (miss) => (miss > 0.08 ? 0x7d93b8 : miss > 0.04 ? 0xe0a92e : miss > 0.01 ? 0xf0873a : 0xe5484d);
 const J = Object.keys(PARTS), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let brain; export const loadBrain = () => (brain ??= VLA.load().catch((e) => { brain = null; throw e; }));
 
@@ -108,7 +110,7 @@ export class Room {
   setScene(s, out) { // `out`: the motor is about to be taken out of the arm, so the arm stays on screen
     const was = !!this.motorOn || !!this.viewed; this.motorOn = !!s.motor; this.viewed = !!s.view; if (s.motor) { this.motor ??= new MotorView(); this.motor.mode(s.motor); } if (!out) this.stage.show(s.id === 'duck' ? [this.duckView] : s.motor ? [this.motor] : ['inside', 'byhand', 'reach', 'how', 'classic'].includes(s.id) ? [this.view] : [this.view, this.duckView]); 
     this.duck.home = s.id === 'duck' ? [0.05, 0.45] : s.motor ? [-0.16, 0.36] : [0.03, 0.46]; if (s.view) { if (!out) this.stage.look({ ...s.view, time: 1.5 }); } else if (was) this.seat(1.5);
-    this.view.marker.visible = false; this.ballAt = null; this.light(null); this.bones(null); this.guess = null; this.clearPlan(); this.input.value = '';
+    this.view.marker.visible = false; this.ballAt = null; this.light(null); this.bones(null); this.guess = this.swing = null; this.farOut = false; this.clearPlan(); this.input.value = '';
   }
   /** Build the motor and its see-through material while nobody is waiting, so taking it out starts without a pause. */
   warmMotor() {
@@ -130,11 +132,15 @@ export class Room {
     if (!q && !this.stick) return; if (!this.stick) { const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.92, depthTest: false }), mk = (g) => { const o = new THREE.Mesh(g, mat); o.renderOrder = 20; o.userData.ui = true; o.raycast = () => {}; return o; }; this.stick = new THREE.Group(); this.stick.userData.ui = true; this.stick.mat = mat; this.stick.dots = [0, 1, 2, 3].map(() => mk(new THREE.SphereGeometry(0.0085, 20, 14))); this.stick.rods = [0, 1, 2].map(() => mk(new THREE.CylinderGeometry(0.0035, 0.0035, 1, 12))); this.stick.add(...this.stick.dots, ...this.stick.rods); this.view.root.add(this.stick); }
     this.stick.visible = !!q; this.live3 = q === 'live'; if (!q) return; const P = this.arm.sim.skeleton(this.live3 ? this.arm.sim.joints : q).map((p) => new THREE.Vector3(...p)); this.stick.mat.color.set(color); this.stick.dots.forEach((d, i) => d.position.copy(P[i])); this.stick.rods.forEach((r, i) => { const d = P[i + 1].clone().sub(P[i]); r.scale.y = d.length(); r.position.copy(P[i]).addScaledVector(d, 0.5); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); });
   }
-  showBones() { this.guess = null; this.light([0.255, 0, 0.07]); this.bones('live'); }
+  showBones(on = true) { this.sideView(); this.guess = this.swing = null; this.light([0.255, 0, 0.07]); this.bones(on ? 'live' : null); }
+  /** Near the arm, or a step back when the light is out of reach. */
+  sideView(far = false) { if (far === !!this.farOut) return; this.farOut = far; this.stage.look({ ...(far ? FAR_VIEW : NEAR_VIEW), time: 1 }); }
   /** The real solver, stopped after every guess. The arm stays put until the last one. */
-  startGuess() { this.takeOver(); this.byHand(); const s = this.arm.sim, list = []; const q = s.ik(this.lightAt, { trace: list }); this.guess = { i: 0, list: list.slice(0, 1 + list.findIndex((g) => g.miss < 0.001)), q }; this.bones(list[0].q, 0xe5484d); }
-  nextGuess() { const g = this.guess; if (!g || g.i >= g.list.length - 1) return; g.i++; const last = g.i === g.list.length - 1; this.bones(g.list[g.i].q, last ? 0x2f9e63 : 0xe5484d); this.sound.tick(); if (last) this.arm.moveTo(g.q, 0.8, 1.2).then(() => { if (this.guess === g) { this.sound.chime(); this.flag('solved'); } }); }
-  tooFar() { this.guess = null; this.light(null); const list = []; this.arm.sim.ik([0.6, 0, 0.07], { trace: list }); const b = list.reduce((a, x) => (x.miss < a.miss ? x : a)); this.bones(b.q, 0xe5484d); return b.miss; }
+  startGuess() { this.sideView(); this.swing = null; this.takeOver(); this.byHand(); const s = this.arm.sim, list = []; const q = s.ik(this.lightAt, { trace: list }); this.guess = { i: 0, list: list.slice(0, 1 + list.findIndex((g) => g.miss < 0.001)), q }; this.bones(list[0].q, WARMTH(list[0].miss)); }
+  nextGuess() { const g = this.guess; if (!g || g.i >= g.list.length - 1) return; g.i++; const last = g.i === g.list.length - 1; this.swing = { from: g.list[g.i - 1].q, to: g.list[g.i].q, t: 0, color: last ? 0x2f9e63 : WARMTH(g.list[g.i].miss) }; this.sound.tick(); if (last) wait(450).then(() => this.guess === g && this.arm.moveTo(g.q, 0.8, 1.2)).then((ok) => { if (ok !== false && this.guess === g) { g.done = true; this.sound.chime(); this.flag('solved'); } }); }
+  /** The imagined arm swings from one guess to the next, so you can see it get closer. */
+  swingOn(dt) { const s = this.swing; if (!s) return; s.t = Math.min(1, s.t + dt / 0.45); const k = s.t * s.t * (3 - 2 * s.t); this.bones(s.to.map((v, i) => s.from[i] + (v - s.from[i]) * k), s.color); if (s.t === 1) this.swing = null; }
+  tooFar() { this.sideView(true); this.guess = this.swing = null; this.light([0.5, 0, 0.07]); const list = []; this.arm.sim.ik([0.5, 0, 0.07], { trace: list }); const b = list.reduce((a, x) => (x.miss < a.miss ? x : a)); this.bones(b.q, 0xe5484d); return b.miss; }
   // ---- building a classical program: places, angles, path, then the run ----
   planTable() {
     this.arm.reset({ cubes: [[0.25, 0.09, 0], [0.285, -0.02, 0], [0.18, 0.03, 0]] }); const s = this.arm.sim, c = [0.25, 0.09], g = s.goal, a = s.high(...c, 0.1, {}), b = s.ik([...c, 0.014], { seed: a }), d = s.high(g[0], g[1], 0.1, { seed: a }), e = s.ik([g[0], g[1], 0.018], { seed: d }), q = [a, b, d, e];
@@ -374,7 +380,7 @@ export class Room {
   // ---- every tick and every frame ----
   tick() { const s = this.arm.sim; this.watch?.(0.02); if (this.tracing) { this.path3.push(...s.site().p); if (this.path3.length > 3000) this.path3.splice(0, 300); } }
   frame(dt) {
-    this.build?.(dt); { const G = this.planG; if (G?.path && G.path.count < G.total) G.path.count = Math.min(G.total, G.path.count + Math.max(1, Math.round(dt * 70))); } if (this.live3 && this.stick?.visible) this.bones('live');
+    this.build?.(dt); this.swingOn(dt); { const G = this.planG; if (G?.path && G.path.count < G.total) G.path.count = Math.min(G.total, G.path.count + Math.max(1, Math.round(dt * 70))); } if (this.live3 && this.stick?.visible) this.bones('live');
     const s = this.arm.sim; this.duck.frame(dt); this.pieces.frame(); 
     const g = s.joints[5]; if (this.pilot?.on && this.gWas > 0.5 && g < 0.4) this.sound.thud(); this.gWas = g;
     { const on = TOUCH && this.step?.id === 'wake' && !this.finished && !this.composed && !this.introOn && !this.pulling; this.grip.hidden = !on; if (on) { const p = this.stage.screen(s.site().p), r = this.host.getBoundingClientRect(); this.grip.style.transform = `translate(${p[0] - r.left}px, ${p[1] - r.top}px)`; } }

@@ -8,6 +8,8 @@ const cameras = () => [{ type: 'camera', camera: 'table' }, { type: 'camera', ca
 // when there is something new to do. `tag` makes a note a small name tag beside its part: [right, down] in pixels from the part.
 export const MOMENTS = [['meet', 'The robots'], ['motor', 'What moves them'], ['classical', 'Brain 1: Rules'], ['learned', 'Brain 2: Copying'], ['agentic', 'Brain 3: AI']];
 const DUCK_VIEW = { from: [0.88, 0.36, -0.1], at: [0.04, 0.12, -0.39] }, MOTOR_VIEW = { from: [0.72, 0.4, 0.33], at: [0.08, 0.13, -0.08] }, LIFT_VIEW = { from: [0.78, 0.4, 0.36], at: [0.09, 0.085, -0.06] }, SIDE_VIEW = { from: [0.3, 0.3, 1.02], at: [0.17, 0.1, 0] };
+/** A step further back, so a light that is out of reach is still in the picture. */
+export const FAR_VIEW = { from: [0.36, 0.34, 1.24], at: [0.24, 0.1, 0] }, NEAR_VIEW = SIDE_VIEW;
 
 export const STEPS = [
   // ---- the robots ----
@@ -40,16 +42,16 @@ export const STEPS = [
   { id: 'byhand', of: 'classical', title: 'Reach the red cube.', text: 'Move the hand into the blue light, just above the red cube. ' + (TOUCH ? 'Hold the buttons below.' : 'Use your arrow keys.'), view: SIDE_VIEW, start: (R) => R.byHand(), pieces: [{ type: 'byhand' }], done: (R) => R.flags.there,
     after: (R) => { const [a, b] = [1, 2].map((i) => Math.round(R.arm.sim.target[i] * 57.2958)); return `Tricky, wasn’t it? You can’t tell a motor “go to the cube”. You can only tell it how far to turn. Here that’s ${a}° for the shoulder and ${b}° for the elbow. Finding those two numbers by hand is slow. A computer can do it for you.`; }, next: 'Let the computer do it' },
   { id: 'reach', of: 'classical', title: 'Now just move the cube.', text: (TOUCH ? 'Drag the red cube around the table with your finger.' : 'Move the red cube with your arrow keys.') + ' The hand stays above it. Watch the angles.', ball: true, start: (R) => R.follow(), pieces: [...keys('cube'), { type: 'reach' }], done: (R) => R.flags.ball > 0.14,
-    after: 'The computer did the hard part. You only moved the cube. It worked out how far each motor should turn. This is called inverse kinematics, or IK for short.', next: 'How does it find them?' },
-  { id: 'how', of: 'classical', title: 'How does IK work?', text: 'IK finds how far each motor should turn. The yellow button shows you how, one part at a time.', view: SIDE_VIEW, start: (R) => R.byHand(), pieces: [{ type: 'solver' }],
+    after: 'The computer did the hard part. You only moved the cube. Each time, it worked out how far every joint should bend.', next: 'How does it know?' },
+  { id: 'how', of: 'classical', title: 'How does it know?', text: 'It uses a game you already know. The yellow button takes you through it.', view: SIDE_VIEW, start: (R) => R.byHand(), pieces: [{ type: 'solver' }],
  done: (R) => R.flags.opened && R.flags.solved,
-    after: 'IK is very fast guessing. It tries different angles without moving the arm. When a guess puts the hand in the right place, the arm moves there.', next: 'Pick something up' },
-  { id: 'recipe', of: 'classical', title: 'Follow the recipe.', text: 'A person wrote these steps, and IK finds the angles for each one. Run it.', start: (R) => R.recipeTable(), pieces: [{ type: 'recipe' }],
+    after: 'That’s called inverse kinematics, or IK for short. You give it a place, and it finds how far to bend each joint. “Inverse” just means backwards: it starts from where the hand should end up.', next: 'Pick something up' },
+  { id: 'recipe', of: 'classical', title: 'Follow the recipe.', text: 'A person wrote these four steps. For each one, IK works out how far to bend. Run it.', start: (R) => R.recipeTable(), pieces: [{ type: 'recipe' }],
     hint: (R) => (!R.flags.recipeWorked || R.flags.recipeMissed ? '' : R.flags.redMoved ? 'The cube is in a new place. Run the same steps again.' : 'It worked. Now move the red cube.'), done: (R) => R.flags.recipeMissed,
     after: 'It missed the cube. You moved the cube, but the arm went to the old spot. It only follows the steps it was given. It never looks.', next: 'What did I just run?' },
   { id: 'classic', of: 'classical', title: 'Now build it yourself.', text: 'That recipe was four ideas put together. Add them one at a time with the yellow button.', start: (R) => R.planTable(),
     pieces: [{ type: 'classic' }], done: (R) => R.flags.ran,
-    after: 'That’s the first kind of brain: it follows rules. This is called classical robotics. A person picks the places, maths finds the angles and the motors follow. It’s exact, fast and easy to check. But nothing was learned, so it only works while everything stays where the person expected.', next: 'Try a second brain' },
+    after: 'That’s the first kind of brain: it follows rules. This is called classical robotics. A person writes the steps, IK finds the bends and the motors follow. It’s fast and exact. But it’s like cooking from a recipe with your eyes closed: if someone moves the salt, it goes wrong.', next: 'Try a second brain' },
   // ---- learned ----
   { id: 'eyes', of: 'learned', title: 'Give it eyes.', text: 'The second kind of brain can look. The robot now has two cameras. ' + (TOUCH ? 'Drag the red cube' : 'Move the red cube with your arrow keys') + ' and watch it move in both pictures.', start: (R) => R.arm.reset(), pieces: [...cameras(), ...keys('cube')], done: (R) => R.flags.redMoved,
     after: 'Now it can see the cube move. But it still has to decide what to do. Try making those decisions yourself.', next: 'Be the brain' },
