@@ -6,7 +6,7 @@ A simulated SO-101 robot arm that your own AI can move. Ask Claude Code, Codex o
 
 **[Try it live](https://physicalai101.pages.dev)**: the lessons and Wander run in your browser, with nothing to install.
 
-[![The Wander page: a yellow robot arm and a small walking duck robot on a beach, with jobs to give your own AI](plugins/physicalai101/web/media/share.jpg)](https://physicalai101.pages.dev)
+[![The home page: "Give AI a body." beside a yellow robot arm and a small walking duck robot](plugins/physicalai101/web/media/share.jpg)](https://physicalai101.pages.dev)
 
 ## Quick start
 
