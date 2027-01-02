@@ -893,3 +893,8 @@ body.dark #bar{background:rgba(13,14,17,.78);color:#fff}body.dark #bar nav a{col
 .tour-how{counter-reset:n}.tour-how li:before{counter-increment:n;content:counter(n);background:var(--sun);box-shadow:none}
 .lab-guide .how{margin-top:-8px}
 .made{white-space:nowrap}.intro .caption .free .made{display:block;margin-top:4px}.made a{display:inline;color:inherit;font-weight:550;text-decoration:underline;text-underline-offset:3px;pointer-events:auto;padding:8px 2px;margin:-8px -2px}.made a:hover{color:var(--ink)}.caption>.free:has(.made:only-child){margin-top:18px;font-size:15px;color:var(--soft)}
+/* The name starts exactly where the page under it starts, and looks like the headings. */
+.mark{width:38px;height:38px}
+.brand{gap:11px;font-size:19px;font-weight:700;letter-spacing:-.035em}
+@media(min-width:901px){#bar{--edge:32px;padding:0 var(--edge);transition:padding .45s cubic-bezier(.2,.8,.2,1),background .3s,color .3s}body:has(.room.intro) #bar{--edge:clamp(32px,5vw,96px)}.lab-on #bar{--edge:20px}}
+@media(max-width:900px){#bar{padding:0 14px 0 20px}.mark{width:34px;height:34px}}
