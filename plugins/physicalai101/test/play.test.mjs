@@ -12,7 +12,7 @@ test('every place has things that exist, and its goals are only words', () => {
   assert.deepEqual(Object.keys(SETS).sort(), places.map((p) => p.id).sort()); for (const [id, S] of [...Object.entries(SETS), ['open ground', OPEN_GROUND]]) { const names = S.things.map(([n, x, y]) => { assert.ok(label.has(n), n); assert.ok(x >= AREA.x[0] && x <= AREA.x[1] && y >= AREA.y[0] && y <= AREA.y[1], `${id} ${n}`); return (n + ' ' + label.get(n)).toLowerCase(); }); assert.ok(names.length); assert.ok(S.goals.length >= 2, id); for (const g of S.goals) { assert.ok(g.title && g.text && ['arm', 'duck', 'both'].includes(g.who)); assert.deepEqual(Object.keys(g).sort(), ['text', 'title', 'who'], 'a goal is only words'); } }
   assert.equal(setFor('some_forest'), OPEN_GROUND);
 });
-// Starts are random and about 93% work (89 of 96 measured), so ask for 9 of 12, not all of them.
+// Starts are random and about 84% work (135 of 160 measured on 2 Jan 2027), so ask for 9 of 12. By chance alone this can still miss now and then.
 test('the arm works just as well somewhere else, turned another way', async () => {
   const w = await world(); w.build([]); w.setArm({ x: 0.9, y: -0.4, yaw: 2.2 }); w.home = { x: 0, y: 0.9, yaw: 0 }; w.resetDuck(); w.build([item('primitives_block_red_a01', [...w.world(0.22, 0.1), 0.4], 1), item('kitchenware_bowl_q01', [...w.world(0.25, -0.08), 0], 2)]); assert.ok(w.reaches(w.at(w.items[0])) && !w.reaches([0.2, 0, 0])); await run(w, 1);
   const r = await w.trial({ item: 't_1', to: 't_2', tries: 12 }); assert.ok(r.ok >= 9, JSON.stringify(r)); w.goHome(); assert.ok(!w.moved);

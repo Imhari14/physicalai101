@@ -893,8 +893,11 @@ body.dark #bar{background:rgba(13,14,17,.78);color:#fff}body.dark #bar nav a{col
 .tour-how{counter-reset:n}.tour-how li:before{counter-increment:n;content:counter(n);background:var(--sun);box-shadow:none}
 .lab-guide .how{margin-top:-8px}
 .made{white-space:nowrap}.intro .caption .free .made{display:block;margin-top:4px}.made a{display:inline;color:inherit;font-weight:550;text-decoration:underline;text-underline-offset:3px;pointer-events:auto;padding:8px 2px;margin:-8px -2px}.made a:hover{color:var(--ink)}.caption>.free:has(.made:only-child){margin-top:18px;font-size:15px;color:var(--soft)}
-/* The name starts exactly where the page under it starts, and looks like the headings. */
-.mark{width:38px;height:38px}
-.brand{gap:11px;font-size:19px;font-weight:700;letter-spacing:-.035em}
-@media(min-width:901px){#bar{--edge:32px;padding:0 var(--edge);transition:padding .45s cubic-bezier(.2,.8,.2,1),background .3s,color .3s}body:has(.room.intro) #bar{--edge:clamp(32px,5vw,96px)}.lab-on #bar{--edge:20px}}
-@media(max-width:900px){#bar{padding:0 14px 0 20px}.mark{width:34px;height:34px}}
+/* A quiet header: a small mark without a box, a calm name, and the chapters together in one pill. The name starts exactly where the page under it starts. */
+.mark{width:24px;height:24px;background-image:url("/mark.svg")}
+body.dark .mark{filter:none;background-image:url("/mark-dark.svg")}
+.brand{gap:10px;font-size:18px;font-weight:600;letter-spacing:-.025em}
+@media(min-width:901px){#bar{--edge:32px;padding:0 var(--edge);transition:padding .45s cubic-bezier(.2,.8,.2,1),background .3s,color .3s}body:has(.room.intro) #bar{--edge:clamp(32px,5vw,96px)}.lab-on #bar{--edge:20px}
+#bar nav{justify-self:center;max-width:100%;background:rgba(255,255,255,.55);border:1px solid rgba(22,24,29,.07);border-radius:99px;padding:4px;gap:2px}#bar nav a[aria-current],[data-page=home] #bar nav a[aria-current],.lab-on #bar nav a[aria-current]{background:#fff;box-shadow:0 1px 3px rgba(22,24,29,.13)}#bar nav a.play[aria-current]{background:var(--sun);box-shadow:none}
+.bar-end .gh{background:rgba(255,255,255,.55);border:1px solid rgba(22,24,29,.07);border-radius:99px;padding:8px 16px;font-size:15px;font-weight:550;transition:background .2s}.bar-end .gh:hover{background:#fff}body.dark #bar nav,body.dark .bar-end .gh{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1)}}
+@media(max-width:900px){#bar{padding:0 14px 0 20px}.mark{width:28px;height:28px}}
